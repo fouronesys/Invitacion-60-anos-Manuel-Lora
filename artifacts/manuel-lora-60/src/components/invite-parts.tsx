@@ -122,7 +122,7 @@ export function Actions({ ev, lang }: { ev: EventInfo; lang: Lang }) {
       <button className="btn-gold sm:col-span-2 min-h-12" onClick={() => downloadIcs(ev, lang)} data-testid="button-add-calendar"><CalendarPlus size={15} />{t.addCal}</button>
       <a className="btn-line min-h-12" href={ev.venueMapUrl} target="_blank" rel="noreferrer" data-testid="link-map"><MapPin size={14} />{t.map}</a>
       <a className="btn-line min-h-12" href={ev.hotelBookingUrl} target="_blank" rel="noreferrer" data-testid="link-hotel"><Hotel size={14} />{t.hotel}</a>
-      <a className="btn-line sm:col-span-2 min-h-12 text-center" href={ev.organizerWhatsappUrl} target="_blank" rel="noreferrer" data-testid="link-whatsapp"><MessageCircle size={14} className="shrink-0" /><span>{t.whatsapp} {ev.organizerName}</span></a>
+      <a className="btn-line sm:col-span-2 min-h-12 text-center" href={ev.organizerWhatsappUrl} target="_blank" rel="noreferrer" data-testid="link-whatsapp"><MessageCircle size={14} className="shrink-0" /><span>{t.whatsapp}</span></a>
     </Reveal>
   );
 }
