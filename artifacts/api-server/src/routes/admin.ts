@@ -285,6 +285,8 @@ router.patch("/admin/event", requireAdmin, async (req, res) => {
         ...(updates.dressCodeEn !== undefined ? { dressCodeEn: updates.dressCodeEn } : {}),
         ...(updates.dressCodeNoteEs !== undefined ? { dressCodeNoteEs: updates.dressCodeNoteEs } : {}),
         ...(updates.dressCodeNoteEn !== undefined ? { dressCodeNoteEn: updates.dressCodeNoteEn } : {}),
+        ...(updates.themeEs !== undefined ? { themeEs: (updates.themeEs ?? "").trim() } : {}),
+        ...(updates.themeEn !== undefined ? { themeEn: (updates.themeEn ?? "").trim() } : {}),
         ...(updates.giftNoteEs !== undefined ? { giftNoteEs: updates.giftNoteEs } : {}),
         ...(updates.giftNoteEn !== undefined ? { giftNoteEn: updates.giftNoteEn } : {}),
         ...(updates.schedule !== undefined ? { scheduleJson: JSON.stringify(updates.schedule) } : {}),

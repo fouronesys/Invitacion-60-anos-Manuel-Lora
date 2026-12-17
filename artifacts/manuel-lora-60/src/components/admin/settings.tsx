@@ -36,6 +36,8 @@ const FIELDS: { k: keyof EventSettingsUpdate; l: string; area?: boolean }[] = [
   { k: "dressCodeEn", l: "Dress code (EN)" },
   { k: "dressCodeNoteEs", l: "Nota de vestimenta (ES, opcional)", area: true },
   { k: "dressCodeNoteEn", l: "Dress code note (EN, optional)", area: true },
+  { k: "themeEs", l: "Temática (ES, dejar vacío para ocultar)" },
+  { k: "themeEn", l: "Theme (EN, leave blank to hide)" },
   { k: "giftNoteEs", l: "Nota de obsequios (ES, dejar vacío para ocultar)", area: true },
   { k: "giftNoteEn", l: "Gift note (EN, leave blank to hide)", area: true },
   { k: "welcomeMessageEs", l: "Mensaje de bienvenida (ES)", area: true },

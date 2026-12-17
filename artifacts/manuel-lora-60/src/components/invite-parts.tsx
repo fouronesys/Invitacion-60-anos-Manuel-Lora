@@ -94,8 +94,14 @@ export function Details({ ev, lang }: { ev: EventInfo; lang: Lang }) {
             {lang === "es" ? ev.dressCodeNoteEs : ev.dressCodeNoteEn}
           </p>
         )}
-        <div className="eyebrow mt-6">{t.theme}</div>
-        <div className="font-display italic text-xl text-foreground/85 mt-1">{lang === "es" ? ev.themeEs : ev.themeEn}</div>
+        {(lang === "es" ? ev.themeEs : ev.themeEn).trim() && (
+          <>
+            <div className="eyebrow mt-6">{t.theme}</div>
+            <div className="font-display italic text-xl text-foreground/85 mt-1" data-testid="text-theme">
+              {lang === "es" ? ev.themeEs : ev.themeEn}
+            </div>
+          </>
+        )}
         {ev.rsvpDeadline && (
           <p className="text-xs text-muted-foreground mt-6 tracking-wide">{t.rsvpBy} {fmtDate(ev.rsvpDeadline, lang).long}</p>
         )}

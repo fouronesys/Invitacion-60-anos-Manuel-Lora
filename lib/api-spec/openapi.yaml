@@ -628,6 +628,10 @@ components:
           type: ["string", "null"]
         dressCodeNoteEn:
           type: ["string", "null"]
+        themeEs:
+          type: ["string", "null"]
+        themeEn:
+          type: ["string", "null"]
         giftNoteEs:
           type: ["string", "null"]
         giftNoteEn:

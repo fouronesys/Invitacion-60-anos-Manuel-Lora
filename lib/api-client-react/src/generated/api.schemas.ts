@@ -71,6 +71,10 @@ export interface EventSettingsUpdate {
   /** @nullable */
   dressCodeNoteEn?: string | null;
   /** @nullable */
+  themeEs?: string | null;
+  /** @nullable */
+  themeEn?: string | null;
+  /** @nullable */
   giftNoteEs?: string | null;
   /** @nullable */
   giftNoteEn?: string | null;

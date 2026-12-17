@@ -258,6 +258,8 @@ export const UpdateEventInfoBody = zod.object({
   "dressCodeEn": zod.string().optional(),
   "dressCodeNoteEs": zod.string().nullish(),
   "dressCodeNoteEn": zod.string().nullish(),
+  "themeEs": zod.string().nullish(),
+  "themeEn": zod.string().nullish(),
   "giftNoteEs": zod.string().nullish(),
   "giftNoteEn": zod.string().nullish(),
   "schedule": zod.array(zod.object({
