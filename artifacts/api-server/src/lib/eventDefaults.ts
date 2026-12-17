@@ -28,7 +28,8 @@ export async function ensureEventSettings(): Promise<EventSettingsRow> {
       eventDateIso: "2027-01-09T19:30:00-04:00",
       venueName: "Salón Summa, Centro de Convenciones de UTESA",
       venueCity: "Santiago",
-      venueMapUrl: "https://share.google/zeETOjHZ5yGuE7ZVI",
+      venueMapUrl:
+        "https://www.google.com/maps/search/?api=1&query=Centro+de+Convenciones+y+Cultura+Dominicana+UTESA&query_place_id=ChIJFYjUN17PsY4RXL5aO4d0h8c",
       hotelName: "Marriott",
       hotelBookingUrl: OFFICIAL_HOTEL_URL,
       organizerName: "Lissette Fermin Eventos",

@@ -115,7 +115,7 @@ export function Stay({ ev, lang }: { ev: EventInfo; lang: Lang }) {
   const t = T[lang];
   return (
     <Reveal className="grid sm:grid-cols-2 gap-0 engraved overflow-hidden">
-      <img src={img("pour.jpg")} alt="" className="h-56 sm:h-full w-full object-cover" />
+      <img src={img("hotel.jpg")} alt={ev.hotelName} className="h-56 sm:h-full w-full object-cover" />
       <div className="p-8 wood">
         <p className="eyebrow">{t.stay}</p>
         <h3 className="font-display text-3xl mt-2 text-foreground">{ev.hotelName}</h3>
