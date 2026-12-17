@@ -1,19 +1,17 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { LayoutDashboard, Users, ScanLine, Settings, LogOut, Lock, ArrowLeft } from "lucide-react";
+import { LayoutDashboard, Users, ScanLine, Settings, LogOut, Lock, ArrowLeft, ExternalLink } from "lucide-react";
 import { useGetAdminSession, getGetAdminSessionQueryKey, useLoginAdmin, useLogoutAdmin } from "@workspace/api-client-react";
 import { errMsg, img } from "@/lib/event";
 import { Overview } from "@/components/admin/overview";
 import { Guests } from "@/components/admin/guests";
-import { Scanner } from "@/components/admin/scanner";
 import { SettingsPanel } from "@/components/admin/settings";
 
-type Tab = "overview" | "guests" | "door" | "settings";
+type Tab = "overview" | "guests" | "settings";
 const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
   { id: "overview", label: "Resumen", icon: LayoutDashboard },
   { id: "guests", label: "Invitados", icon: Users },
-  { id: "door", label: "Puerta", icon: ScanLine },
   { id: "settings", label: "Ajustes", icon: Settings },
 ];
 
@@ -80,16 +78,26 @@ function Console() {
               <Icon size={16} />{label}
             </button>
           ))}
+          <a
+            href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/puerta`}
+            target="_blank"
+            rel="noreferrer"
+            data-testid="link-open-door"
+            className="flex items-center gap-3 px-4 py-3.5 md:py-3 text-sm whitespace-nowrap transition-colors md:rounded-sm border-b-2 md:border-b-0 md:border-l-2 border-transparent text-primary hover:bg-primary/10"
+          >
+            <ScanLine size={16} />
+            <span>Puerta</span>
+            <ExternalLink size={12} className="opacity-70 ml-auto" />
+          </a>
         </nav>
         <div className="md:p-3 flex md:flex-col">
           <Link href="/" className="hidden md:flex items-center gap-3 px-4 py-3 text-sm text-muted-foreground hover:text-foreground" data-testid="link-view-invite"><ArrowLeft size={16} />Ver invitación</Link>
           <button onClick={doLogout} className="flex items-center gap-3 px-4 py-3 text-sm text-muted-foreground hover:text-destructive" data-testid="button-logout"><LogOut size={16} /><span className="hidden md:inline">Salir</span></button>
         </div>
       </aside>
-      <main className="flex-1 p-5 md:p-10 max-w-6xl">
+      <main className="flex-1 p-4 sm:p-5 md:p-10 max-w-6xl">
         {tab === "overview" && <Overview />}
         {tab === "guests" && <Guests />}
-        {tab === "door" && <Scanner />}
         {tab === "settings" && <SettingsPanel />}
       </main>
     </div>

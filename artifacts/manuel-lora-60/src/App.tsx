@@ -7,6 +7,7 @@ import NotFound from '@/pages/not-found';
 import Home from '@/pages/home';
 import Invite from '@/pages/invite';
 import Admin from '@/pages/admin';
+import Door from '@/pages/door';
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } });
@@ -18,6 +19,8 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/i/:code" component={Invite} />
         <Route path="/admin" component={Admin} />
+        <Route path="/puerta" component={Door} />
+        <Route path="/checkin" component={Door} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

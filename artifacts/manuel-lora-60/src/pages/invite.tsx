@@ -26,18 +26,18 @@ export default function Invite() {
   const { guest, event: ev } = data;
   const t = T[lang];
   return (
-    <main className="min-h-[100dvh]">
-      <div className="fixed top-5 right-5 z-50 no-print"><LangToggle lang={lang} setLang={setLang} /></div>
+    <main className="min-h-[100dvh] overflow-x-hidden">
+      <div className="fixed top-3 right-3 sm:top-5 sm:right-5 z-50 no-print"><LangToggle lang={lang} setLang={setLang} /></div>
       <Hero ev={ev} lang={lang} top={
-        <div className="mb-10 rise">
+        <div className="mb-6 sm:mb-10 px-2 max-w-full rise">
           <p className="eyebrow">{t.reserved}</p>
-          <p className="font-script text-5xl sm:text-6xl text-primary mt-2" data-testid="text-guest-name">{guest.name}</p>
-          <p className="text-xs tracking-[0.3em] uppercase text-foreground/70 mt-3" data-testid="text-max-passes">
+          <p className="font-script text-4xl sm:text-6xl text-primary mt-2 break-words" data-testid="text-guest-name">{guest.name}</p>
+          <p className="text-[0.7rem] sm:text-xs tracking-[0.22em] sm:tracking-[0.3em] uppercase text-foreground/75 mt-3" data-testid="text-max-passes">
             {guest.maxPasses} {guest.maxPasses === 1 ? t.pass : t.passes}{guest.tableName ? ` · ${fmtTable(guest.tableName, t.table)}` : ""}
           </p>
         </div>
       } />
-      <div className="max-w-2xl mx-auto px-5 space-y-20 pb-20">
+      <div className="max-w-2xl mx-auto px-4 sm:px-5 space-y-14 sm:space-y-20 pb-14 sm:pb-20">
         <Countdown ev={ev} lang={lang} />
         <Welcome ev={ev} lang={lang} />
         <Details ev={ev} lang={lang} />
@@ -45,7 +45,7 @@ export default function Invite() {
         <Actions ev={ev} lang={lang} />
       </div>
       <CigarBand lang={lang} />
-      <div className="max-w-3xl mx-auto px-5 py-20"><Stay ev={ev} lang={lang} /></div>
+      <div className="max-w-3xl mx-auto px-4 sm:px-5 py-14 sm:py-20"><Stay ev={ev} lang={lang} /></div>
       <Footer ev={ev} lang={lang} />
     </main>
   );
@@ -84,7 +84,7 @@ function Rsvp({ guest, lang, code }: { guest: Guest; lang: Lang; code: string })
   return (
     <Reveal className="engraved wood p-6 sm:p-10">
       <p className="eyebrow text-center">{t.rsvp}</p>
-      <div className="grid grid-cols-2 gap-3 mt-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
         {(["confirmed", "declined"] as const).map((s) => (
           <button key={s} onClick={() => setStatus(s)} data-testid={`button-rsvp-${s}`}
             className={`p-4 border rounded-sm text-left transition-all ${status === s ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"}`}>
@@ -138,14 +138,14 @@ function Pass({ guest, lang, onChange }: { guest: Guest; lang: Lang; onChange: (
         <p className="eyebrow">{t.rsvp}</p>
         <h3 className="font-display text-3xl mt-2" data-testid="text-rsvp-confirmed">{t.confirmedTitle}</h3>
       </div>
-      <div className="engraved bg-[hsl(36_40%_90%)] text-[hsl(24_40%_10%)] max-w-sm mx-auto p-8 text-center relative" data-testid="card-qr-pass">
+      <div className="engraved bg-[hsl(36_40%_90%)] text-[hsl(24_40%_10%)] max-w-sm mx-auto p-6 sm:p-8 text-center relative" data-testid="card-qr-pass">
         <p className="text-[0.62rem] tracking-[0.4em] uppercase text-[hsl(30_50%_35%)]">{t.yourPass}</p>
-        <p className="font-script text-4xl mt-2">{guest.name}</p>
-        <div ref={wrap} className="mt-5 inline-block p-3 border border-[hsl(30_40%_60%)]">
-          <QRCodeCanvas value={guest.qrToken} size={200} bgColor="#efe4d0" fgColor="#1f140c" level="M" marginSize={0} />
+        <p className="font-script text-3xl sm:text-4xl mt-2 break-words">{guest.name}</p>
+        <div ref={wrap} className="mt-5 inline-block p-3 border border-[hsl(30_40%_60%)] max-w-full">
+          <QRCodeCanvas value={guest.qrToken} size={196} bgColor="#efe4d0" fgColor="#1f140c" level="M" marginSize={0} className="max-w-full h-auto" />
         </div>
-        <p className="font-mono text-lg tracking-[0.25em] mt-4" data-testid="text-invite-code">{guest.inviteCode}</p>
-        <div className="flex justify-center gap-6 mt-4 text-xs uppercase tracking-[0.2em]">
+        <p className="font-mono text-base sm:text-lg tracking-[0.2em] sm:tracking-[0.25em] mt-4 break-all" data-testid="text-invite-code">{guest.inviteCode}</p>
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-1 mt-4 text-xs uppercase tracking-[0.2em]">
           <span>{guest.attendingCount} {guest.attendingCount === 1 ? t.pass : t.passes}</span>
           {guest.tableName && <span>{fmtTable(guest.tableName, t.table)}</span>}
         </div>
@@ -154,10 +154,10 @@ function Pass({ guest, lang, onChange }: { guest: Guest; lang: Lang; onChange: (
         </div>
         <p className="text-[0.7rem] italic font-display text-[hsl(30_30%_35%)]">{t.presentQr}</p>
       </div>
-      <div className="flex justify-center gap-3 mt-6 no-print flex-wrap">
-        <button className="btn-gold" onClick={download} data-testid="button-download-pass"><Download size={14} />{t.download}</button>
-        <button className="btn-line" onClick={() => window.print()} data-testid="button-print-pass"><Printer size={14} />{t.print}</button>
-        <button className="btn-line" onClick={onChange} data-testid="button-change-rsvp">{t.change}</button>
+      <div className="grid grid-cols-1 sm:flex sm:justify-center gap-2.5 sm:gap-3 mt-6 no-print sm:flex-wrap max-w-sm sm:max-w-none mx-auto">
+        <button className="btn-gold min-h-11" onClick={download} data-testid="button-download-pass"><Download size={14} />{t.download}</button>
+        <button className="btn-line min-h-11" onClick={() => window.print()} data-testid="button-print-pass"><Printer size={14} />{t.print}</button>
+        <button className="btn-line min-h-11" onClick={onChange} data-testid="button-change-rsvp">{t.change}</button>
       </div>
     </Reveal>
   );
