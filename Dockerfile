@@ -28,9 +28,13 @@ RUN pnpm --filter @workspace/api-server run build
 FROM base AS runner
 WORKDIR /app
 
+# Install embedded PostgreSQL inside the same app container for CapRover
+RUN apk add --no-cache postgresql su-exec
+
 ENV NODE_ENV=production
 ENV PORT=80
 ENV STATIC_DIR=/app/public
+ENV PGDATA=/var/lib/postgresql/data
 ENV AUTO_DB_PUSH=true
 
 COPY --from=builder /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
@@ -42,6 +46,8 @@ COPY --from=builder /app/artifacts/manuel-lora-60/dist/public ./public
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh
 
 RUN chmod +x /app/docker-entrypoint.sh
+
+VOLUME ["/var/lib/postgresql/data"]
 
 EXPOSE 80
 

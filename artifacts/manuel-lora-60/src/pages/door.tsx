@@ -438,7 +438,7 @@ function DoorConsole() {
               />
               <input
                 className="field !pl-9 min-h-12"
-                placeholder="Ej. Carlos o carlos-mendez..."
+                placeholder="Nombre o código de invitación..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 data-testid="input-door-search"
