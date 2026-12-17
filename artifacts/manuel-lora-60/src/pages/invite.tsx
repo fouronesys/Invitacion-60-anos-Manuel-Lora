@@ -21,26 +21,27 @@ function buildConfirmWhatsappUrl(ev: EventInfo, g: Guest, lang: Lang): string {
     ? "https://wa.me/18099432468"
     : raw;
   const passes = g.attendingCount || g.maxPasses;
+  const contactName = ev.organizerName.replace(/\s+eventos\b/i, "").trim() || ev.organizerName;
+  const detailsEs = [
+    `*Invitado:* ${g.name}`,
+    `*Pases confirmados:* ${passes}`,
+    g.dietaryNotes ? `*Restricciones alimentarias:* ${g.dietaryNotes}` : "",
+    g.guestMessage ? `*Mensaje:* ${g.guestMessage}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const detailsEn = [
+    `*Guest:* ${g.name}`,
+    `*Confirmed passes:* ${passes}`,
+    g.dietaryNotes ? `*Dietary notes:* ${g.dietaryNotes}` : "",
+    g.guestMessage ? `*Message:* ${g.guestMessage}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
   const text =
     lang === "es"
-      ? [
-          `Hola ${ev.organizerName}, confirmo mi asistencia al cumpleaños #${ev.milestoneAge} de ${ev.honoreeName}.`,
-          `Invitado: ${g.name}`,
-          `Pases confirmados: ${passes}`,
-          g.dietaryNotes ? `Restricciones alimentarias: ${g.dietaryNotes}` : "",
-          g.guestMessage ? `Mensaje: ${g.guestMessage}` : "",
-        ]
-          .filter(Boolean)
-          .join("\n")
-      : [
-          `Hello ${ev.organizerName}, I confirm my attendance to ${ev.honoreeName}'s ${ev.milestoneAge}th birthday celebration.`,
-          `Guest: ${g.name}`,
-          `Confirmed passes: ${passes}`,
-          g.dietaryNotes ? `Dietary notes: ${g.dietaryNotes}` : "",
-          g.guestMessage ? `Message: ${g.guestMessage}` : "",
-        ]
-          .filter(Boolean)
-          .join("\n");
+      ? `Hola ${contactName},\n\nConfirmo mi asistencia a la celebración de los *${ev.milestoneAge} años de ${ev.honoreeName}*.\n\n${detailsEs}\n\n¡Nos vemos pronto!`
+      : `Hello ${contactName},\n\nI am happy to confirm my attendance to *${ev.honoreeName}'s ${ev.milestoneAge}th Birthday* celebration.\n\n${detailsEn}\n\nSee you soon!`;
   try {
     const url = new URL(base);
     url.searchParams.set("text", text);
