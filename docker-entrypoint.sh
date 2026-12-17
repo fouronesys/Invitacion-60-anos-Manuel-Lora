@@ -1,6 +1,14 @@
 #!/bin/sh
 set -e
 
+# Add Debian PostgreSQL binaries (e.g. /usr/lib/postgresql/15/bin) to PATH
+for pgbin in /usr/lib/postgresql/*/bin; do
+  if [ -d "$pgbin" ]; then
+    export PATH="$pgbin:$PATH"
+    break
+  fi
+done
+
 PGDATA="${PGDATA:-/var/lib/postgresql/data}"
 LOCAL_DB_NAME="${LOCAL_DB_NAME:-manuel_lora}"
 STARTED_LOCAL_PG="false"
@@ -12,7 +20,7 @@ cleanup() {
   fi
   if [ "$STARTED_LOCAL_PG" = "true" ]; then
     echo "[caprover] Stopping embedded PostgreSQL cleanly..."
-    su-exec postgres pg_ctl -D "$PGDATA" -m fast stop || true
+    gosu postgres pg_ctl -D "$PGDATA" -m fast stop || true
   fi
   exit 0
 }
@@ -27,17 +35,17 @@ if [ -z "$DATABASE_URL" ]; then
 
   if [ ! -f "$PGDATA/PG_VERSION" ]; then
     echo "[caprover] Initializing fresh PostgreSQL cluster (zero sample data)..."
-    su-exec postgres initdb -D "$PGDATA" --auth=trust --username=postgres --encoding=UTF8
+    gosu postgres initdb -D "$PGDATA" --auth=trust --username=postgres --encoding=UTF8
   fi
 
   # Remove stale postmaster.pid if container crashed previously
   rm -f "$PGDATA/postmaster.pid"
 
-  su-exec postgres pg_ctl -D "$PGDATA" -l /tmp/postgres.log -o "-h 127.0.0.1 -p 5432" start
+  gosu postgres pg_ctl -D "$PGDATA" -l /tmp/postgres.log -o "-h 127.0.0.1 -p 5432" start
   STARTED_LOCAL_PG="true"
 
   i=0
-  until su-exec postgres pg_isready -h 127.0.0.1 -p 5432 -U postgres >/dev/null 2>&1; do
+  until gosu postgres pg_isready -h 127.0.0.1 -p 5432 -U postgres >/dev/null 2>&1; do
     i=$((i + 1))
     if [ "$i" -ge 30 ]; then
       echo "[caprover] Embedded PostgreSQL failed to become ready."
@@ -47,9 +55,9 @@ if [ -z "$DATABASE_URL" ]; then
     sleep 1
   done
 
-  if ! su-exec postgres psql -h 127.0.0.1 -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname='${LOCAL_DB_NAME}'" | grep -q 1; then
+  if ! gosu postgres psql -h 127.0.0.1 -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname='${LOCAL_DB_NAME}'" | grep -q 1; then
     echo "[caprover] Creating database '${LOCAL_DB_NAME}'..."
-    su-exec postgres createdb -h 127.0.0.1 -U postgres "$LOCAL_DB_NAME"
+    gosu postgres createdb -h 127.0.0.1 -U postgres "$LOCAL_DB_NAME"
   fi
 
   export DATABASE_URL="postgresql://postgres@127.0.0.1:5432/${LOCAL_DB_NAME}"
