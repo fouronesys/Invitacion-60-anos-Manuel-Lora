@@ -1,0 +1,182 @@
+import type { ReactNode } from "react";
+import { CalendarPlus, MapPin, Hotel, MessageCircle } from "lucide-react";
+import type { EventInfo } from "@workspace/api-client-react";
+import { T, fmtDate, downloadIcs, useCountdown, useReveal, img, type Lang } from "@/lib/event";
+
+export function LangToggle({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+  return (
+    <div className="inline-flex border border-primary/40 rounded-sm overflow-hidden text-[0.68rem] tracking-[0.25em]" data-testid="toggle-lang">
+      {(["es", "en"] as Lang[]).map((l) => (
+        <button key={l} onClick={() => setLang(l)} data-testid={`button-lang-${l}`}
+          className={`px-3 py-1.5 transition-colors ${lang === l ? "bg-primary text-primary-foreground" : "text-primary/80 hover:bg-primary/10"}`}>
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const ref = useReveal<HTMLDivElement>();
+  return <div ref={ref} className={`reveal ${className}`}>{children}</div>;
+}
+
+export function Hero({ ev, lang, top }: { ev: EventInfo; lang: Lang; top?: ReactNode }) {
+  const t = T[lang];
+  const parts = ev.honoreeName.split(" ");
+  return (
+    <section className="relative min-h-[100dvh] flex flex-col overflow-hidden">
+      <img src={img("hero.jpg")} alt="" className="absolute inset-0 w-full h-full object-cover scale-105" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[hsl(24_30%_5%/.85)] via-[hsl(24_30%_5%/.35)] to-[hsl(24_30%_7%)]" />
+      <div className="absolute inset-3 sm:inset-6 border border-primary/30 pointer-events-none" />
+      <div className="relative z-10 flex-1 flex flex-col items-center text-center px-6 pt-20 pb-16">
+        {top}
+        <p className="eyebrow rise" style={{ animationDelay: ".1s" }}>{t.invited}</p>
+        <div className="gold-rule w-24 my-6 rise" style={{ animationDelay: ".2s" }} />
+        <h1 className="font-display text-4xl sm:text-6xl tracking-[0.12em] uppercase gold-text rise" style={{ animationDelay: ".3s" }} data-testid="text-honoree">
+          {parts[0]} <span className="font-display">{parts.slice(1).join(" ")}</span>
+        </h1>
+        <div className="relative rise" style={{ animationDelay: ".5s" }}>
+          <span className="font-display font-medium leading-none gold-text block" style={{ fontSize: "clamp(9rem,34vw,17rem)" }}>{ev.milestoneAge}</span>
+          <span className="font-script text-4xl sm:text-5xl text-primary absolute -bottom-2 right-0 translate-x-1/3 -rotate-6">{t.years}</span>
+        </div>
+        <p className="font-display italic text-xl sm:text-2xl text-foreground/80 mt-8 rise" style={{ animationDelay: ".7s" }}>{t.toast}</p>
+      </div>
+    </section>
+  );
+}
+
+export function Countdown({ ev, lang }: { ev: EventInfo; lang: Lang }) {
+  const t = T[lang];
+  const c = useCountdown(ev.eventDateIso);
+  const cells: [number, string][] = [[c.d, t.days], [c.h, t.hours], [c.m, t.minutes], [c.s, t.seconds]];
+  return (
+    <Reveal className="text-center">
+      <p className="eyebrow mb-5">{t.countdown}</p>
+      <div className="grid grid-cols-4 max-w-md mx-auto divide-x divide-primary/25 border-y border-primary/25" data-testid="countdown">
+        {cells.map(([v, l]) => (
+          <div key={l} className="py-4">
+            <div className="font-display text-4xl sm:text-5xl text-foreground tabular-nums">{String(v).padStart(2, "0")}</div>
+            <div className="text-[0.62rem] tracking-[0.3em] uppercase text-muted-foreground mt-1">{l}</div>
+          </div>
+        ))}
+      </div>
+    </Reveal>
+  );
+}
+
+export function Details({ ev, lang }: { ev: EventInfo; lang: Lang }) {
+  const t = T[lang];
+  const f = fmtDate(ev.eventDateIso, lang);
+  return (
+    <Reveal>
+      <div className="engraved wood px-6 py-10 sm:px-12 text-center">
+        <div className="grid grid-cols-3 items-center">
+          <div>
+            <div className="eyebrow !tracking-[0.25em] capitalize">{f.weekday}</div>
+            <div className="font-display text-5xl text-foreground my-1" data-testid="text-day">{f.day}</div>
+            <div className="eyebrow !tracking-[0.25em] capitalize">{f.month} {f.year}</div>
+          </div>
+          <div className="border-x border-primary/30 py-2">
+            <div className="font-display text-4xl text-foreground" data-testid="text-time">{f.time.replace(/ ?[AP]M/, "")}</div>
+            <div className="eyebrow mt-1">{f.time.includes("PM") ? "P.M." : "A.M."}</div>
+          </div>
+          <div>
+            <div className="font-display text-lg sm:text-xl uppercase leading-tight text-foreground" data-testid="text-venue">{ev.venueName}</div>
+            <div className="eyebrow mt-1">{ev.venueCity}</div>
+          </div>
+        </div>
+        <div className="gold-rule my-8" />
+        <div className="eyebrow">{t.dress}</div>
+        <div className="font-display italic text-2xl text-foreground mt-1" data-testid="text-dress">{lang === "es" ? ev.dressCodeEs : ev.dressCodeEn}</div>
+        <div className="eyebrow mt-6">{t.theme}</div>
+        <div className="font-display italic text-xl text-foreground/85 mt-1">{lang === "es" ? ev.themeEs : ev.themeEn}</div>
+        {ev.rsvpDeadline && (
+          <p className="text-xs text-muted-foreground mt-6 tracking-wide">{t.rsvpBy} {fmtDate(ev.rsvpDeadline, lang).long}</p>
+        )}
+      </div>
+    </Reveal>
+  );
+}
+
+export function Actions({ ev, lang }: { ev: EventInfo; lang: Lang }) {
+  const t = T[lang];
+  return (
+    <Reveal className="grid grid-cols-2 gap-3">
+      <button className="btn-gold col-span-2" onClick={() => downloadIcs(ev, lang)} data-testid="button-add-calendar"><CalendarPlus size={15} />{t.addCal}</button>
+      <a className="btn-line" href={ev.venueMapUrl} target="_blank" rel="noreferrer" data-testid="link-map"><MapPin size={14} />{t.map}</a>
+      <a className="btn-line" href={ev.hotelBookingUrl} target="_blank" rel="noreferrer" data-testid="link-hotel"><Hotel size={14} />{t.hotel}</a>
+      <a className="btn-line col-span-2" href={ev.organizerWhatsappUrl} target="_blank" rel="noreferrer" data-testid="link-whatsapp"><MessageCircle size={14} />{t.whatsapp} {ev.organizerName}</a>
+    </Reveal>
+  );
+}
+
+export function Stay({ ev, lang }: { ev: EventInfo; lang: Lang }) {
+  const t = T[lang];
+  return (
+    <Reveal className="grid sm:grid-cols-2 gap-0 engraved overflow-hidden">
+      <img src={img("pour.jpg")} alt="" className="h-56 sm:h-full w-full object-cover" />
+      <div className="p-8 wood">
+        <p className="eyebrow">{t.stay}</p>
+        <h3 className="font-display text-3xl mt-2 text-foreground">{ev.hotelName}</h3>
+        <p className="text-sm text-muted-foreground mt-3 leading-relaxed">{t.stayText}</p>
+        <a className="btn-line mt-6" href={ev.hotelBookingUrl} target="_blank" rel="noreferrer" data-testid="link-hotel-2"><Hotel size={14} />{t.hotel}</a>
+      </div>
+    </Reveal>
+  );
+}
+
+export function Welcome({ ev, lang }: { ev: EventInfo; lang: Lang }) {
+  return (
+    <Reveal className="text-center max-w-xl mx-auto">
+      <div className="font-script text-5xl text-primary mb-4">M L</div>
+      <p className="font-display text-2xl sm:text-3xl leading-snug text-foreground/90 italic">
+        {lang === "es" ? ev.welcomeMessageEs : ev.welcomeMessageEn}
+      </p>
+    </Reveal>
+  );
+}
+
+export function Footer({ ev, lang, adminLink }: { ev: EventInfo; lang: Lang; adminLink?: ReactNode }) {
+  return (
+    <footer className="text-center py-14 px-6 border-t border-primary/15">
+      <p className="eyebrow">{T[lang].organizer}</p>
+      <p className="font-display text-xl mt-2">{ev.organizerName}</p>
+      <div className="mt-6">{adminLink}</div>
+    </footer>
+  );
+}
+
+export function CigarBand({ lang }: { lang: Lang }) {
+  return (
+    <Reveal className="relative h-64 sm:h-80 overflow-hidden">
+      <img src={img("cigars.jpg")} alt="" className="absolute inset-0 w-full h-full object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/30 to-background" />
+      <div className="relative h-full flex items-center justify-center">
+        <p className="font-display italic text-3xl sm:text-5xl text-foreground text-center px-6">
+          {lang === "es" ? "Sesenta años, bien añejados." : "Sixty years, well aged."}
+        </p>
+      </div>
+    </Reveal>
+  );
+}
+
+export function LoadingScreen() {
+  return (
+    <div className="min-h-[100dvh] wood flex flex-col items-center justify-center gap-6">
+      <div className="font-display text-8xl gold-text flicker">60</div>
+      <div className="gold-rule w-40" />
+      <div className="h-3 w-48 bg-muted animate-pulse rounded-sm" />
+    </div>
+  );
+}
+
+export function ErrorScreen({ text, onRetry, retry }: { text: string; onRetry: () => void; retry: string }) {
+  return (
+    <div className="min-h-[100dvh] wood flex flex-col items-center justify-center gap-6 text-center px-6">
+      <div className="font-display text-7xl gold-text">60</div>
+      <p className="font-display text-2xl">{text}</p>
+      <button className="btn-gold" onClick={onRetry} data-testid="button-retry">{retry}</button>
+    </div>
+  );
+}

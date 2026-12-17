@@ -1,0 +1,872 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification for Manuel Lora 60th Birthday Digital Invitation & Admin Panel
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: event
+    description: Public event information
+  - name: invitations
+    description: Personalized guest invitations and RSVP
+  - name: adminAuth
+    description: Organizer PIN authentication
+  - name: admin
+    description: Admin guest management, analytics, and QR check-in
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /event:
+    get:
+      operationId: getEventInfo
+      tags: [event]
+      summary: Get public event details
+      responses:
+        "200":
+          description: Event information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventInfo"
+
+  /invitations/{code}:
+    get:
+      operationId: getInvitationByCode
+      tags: [invitations]
+      summary: Get a personalized guest invitation by unique invite code
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Guest invitation with event details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuestInvitation"
+        "404":
+          description: Invitation not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /invitations/{code}/rsvp:
+    post:
+      operationId: submitGuestRsvp
+      tags: [invitations]
+      summary: Submit or update a guest RSVP
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RsvpSubmission"
+      responses:
+        "200":
+          description: Updated guest record with QR pass
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guest"
+        "400":
+          description: Invalid RSVP input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Invitation not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/auth/session:
+    get:
+      operationId: getAdminSession
+      tags: [adminAuth]
+      summary: Check current admin authentication status
+      responses:
+        "200":
+          description: Session status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSessionStatus"
+
+  /admin/auth/login:
+    post:
+      operationId: loginAdmin
+      tags: [adminAuth]
+      summary: Sign in to admin panel with organizer PIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginInput"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSessionStatus"
+        "401":
+          description: Invalid PIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/auth/logout:
+    post:
+      operationId: logoutAdmin
+      tags: [adminAuth]
+      summary: Sign out of admin panel
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSessionStatus"
+
+  /admin/auth/change-pin:
+    post:
+      operationId: changeAdminPin
+      tags: [adminAuth]
+      summary: Update organizer PIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminPinUpdate"
+      responses:
+        "200":
+          description: PIN updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSessionStatus"
+        "400":
+          description: Invalid PIN update
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized or wrong current PIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/summary:
+    get:
+      operationId: getAdminSummary
+      tags: [admin]
+      summary: Get live RSVP metrics and recent activity feed
+      responses:
+        "200":
+          description: Summary metrics and recent activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSummary"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/event:
+    patch:
+      operationId: updateEventInfo
+      tags: [admin]
+      summary: Update event settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventSettingsUpdate"
+      responses:
+        "200":
+          description: Updated event details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventInfo"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/guests:
+    get:
+      operationId: listGuests
+      tags: [admin]
+      summary: List guests with optional status and search filters
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [all, pending, confirmed, declined, checked_in]
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Guest list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Guest"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createGuest
+      tags: [admin]
+      summary: Create a single guest with unique invite code and QR token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuestInput"
+      responses:
+        "201":
+          description: Created guest
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guest"
+        "400":
+          description: Invalid guest input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/guests/bulk:
+    post:
+      operationId: bulkCreateGuests
+      tags: [admin]
+      summary: Create multiple guests at once
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkGuestInput"
+      responses:
+        "201":
+          description: Bulk created guests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkCreateResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/guests/{id}:
+    patch:
+      operationId: updateGuest
+      tags: [admin]
+      summary: Update a guest record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuestUpdate"
+      responses:
+        "200":
+          description: Updated guest
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guest"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Guest not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteGuest
+      tags: [admin]
+      summary: Delete a guest record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Guest not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/checkin:
+    post:
+      operationId: checkInGuest
+      tags: [admin]
+      summary: Validate a guest QR token or invite code and check them in at the door
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckInInput"
+      responses:
+        "200":
+          description: Check-in outcome
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckInResult"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Guest not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/guests/{id}/undo-checkin:
+    post:
+      operationId: undoGuestCheckIn
+      tags: [admin]
+      summary: Undo a guest check-in
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Guest updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guest"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Guest not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    EventInfo:
+      type: object
+      properties:
+        honoreeName:
+          type: string
+        milestoneAge:
+          type: integer
+        eventDateIso:
+          type: string
+        venueName:
+          type: string
+        venueCity:
+          type: string
+        venueMapUrl:
+          type: string
+        hotelName:
+          type: string
+        hotelBookingUrl:
+          type: string
+        organizerName:
+          type: string
+        organizerWhatsappUrl:
+          type: string
+        dressCodeEs:
+          type: string
+        dressCodeEn:
+          type: string
+        themeEs:
+          type: string
+        themeEn:
+          type: string
+        rsvpDeadline:
+          type: ["string", "null"]
+        welcomeMessageEs:
+          type: string
+        welcomeMessageEn:
+          type: string
+      required:
+        - honoreeName
+        - milestoneAge
+        - eventDateIso
+        - venueName
+        - venueCity
+        - venueMapUrl
+        - hotelName
+        - hotelBookingUrl
+        - organizerName
+        - organizerWhatsappUrl
+        - dressCodeEs
+        - dressCodeEn
+        - themeEs
+        - themeEn
+        - rsvpDeadline
+        - welcomeMessageEs
+        - welcomeMessageEn
+
+    EventSettingsUpdate:
+      type: object
+      properties:
+        honoreeName:
+          type: string
+          minLength: 1
+        eventDateIso:
+          type: string
+        venueName:
+          type: string
+        venueCity:
+          type: string
+        venueMapUrl:
+          type: string
+        hotelName:
+          type: string
+        hotelBookingUrl:
+          type: string
+        organizerName:
+          type: string
+        organizerWhatsappUrl:
+          type: string
+        dressCodeEs:
+          type: string
+        dressCodeEn:
+          type: string
+        rsvpDeadline:
+          type: ["string", "null"]
+        welcomeMessageEs:
+          type: string
+        welcomeMessageEn:
+          type: string
+
+    Guest:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        inviteCode:
+          type: string
+        qrToken:
+          type: string
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        maxPasses:
+          type: integer
+        attendingCount:
+          type: integer
+        rsvpStatus:
+          type: string
+          enum: [pending, confirmed, declined]
+        preferredLanguage:
+          type: string
+          enum: [es, en]
+        tableName:
+          type: ["string", "null"]
+        groupLabel:
+          type: ["string", "null"]
+        dietaryNotes:
+          type: ["string", "null"]
+        guestMessage:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        respondedAt:
+          type: ["string", "null"]
+        checkedInAt:
+          type: ["string", "null"]
+        checkedInSeats:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - inviteCode
+        - qrToken
+        - phone
+        - email
+        - maxPasses
+        - attendingCount
+        - rsvpStatus
+        - preferredLanguage
+        - tableName
+        - groupLabel
+        - dietaryNotes
+        - guestMessage
+        - notes
+        - respondedAt
+        - checkedInAt
+        - checkedInSeats
+        - createdAt
+
+    GuestInvitation:
+      type: object
+      properties:
+        guest:
+          $ref: "#/components/schemas/Guest"
+        event:
+          $ref: "#/components/schemas/EventInfo"
+      required:
+        - guest
+        - event
+
+    RsvpSubmission:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [confirmed, declined]
+        attendingCount:
+          type: integer
+          minimum: 0
+        dietaryNotes:
+          type: ["string", "null"]
+        guestMessage:
+          type: ["string", "null"]
+        preferredLanguage:
+          type: string
+          enum: [es, en]
+      required:
+        - status
+        - attendingCount
+
+    GuestInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        maxPasses:
+          type: integer
+          minimum: 1
+          maximum: 20
+        preferredLanguage:
+          type: string
+          enum: [es, en]
+        tableName:
+          type: ["string", "null"]
+        groupLabel:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+      required:
+        - name
+        - maxPasses
+
+    GuestUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        maxPasses:
+          type: integer
+          minimum: 1
+          maximum: 20
+        attendingCount:
+          type: integer
+          minimum: 0
+        rsvpStatus:
+          type: string
+          enum: [pending, confirmed, declined]
+        preferredLanguage:
+          type: string
+          enum: [es, en]
+        tableName:
+          type: ["string", "null"]
+        groupLabel:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    BulkGuestInput:
+      type: object
+      properties:
+        guests:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/GuestInput"
+      required:
+        - guests
+
+    BulkCreateResult:
+      type: object
+      properties:
+        created:
+          type: array
+          items:
+            $ref: "#/components/schemas/Guest"
+        count:
+          type: integer
+      required:
+        - created
+        - count
+
+    DeleteResult:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        id:
+          type: integer
+      required:
+        - deleted
+        - id
+
+    AdminLoginInput:
+      type: object
+      properties:
+        pin:
+          type: string
+          minLength: 4
+      required:
+        - pin
+
+    AdminPinUpdate:
+      type: object
+      properties:
+        currentPin:
+          type: string
+          minLength: 4
+        newPin:
+          type: string
+          minLength: 4
+      required:
+        - currentPin
+        - newPin
+
+    AdminSessionStatus:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        hasCustomPin:
+          type: boolean
+      required:
+        - authenticated
+        - hasCustomPin
+
+    CheckInInput:
+      type: object
+      properties:
+        codeOrToken:
+          type: string
+          minLength: 1
+        checkedInSeats:
+          type: integer
+          minimum: 1
+      required:
+        - codeOrToken
+
+    CheckInResult:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [checked_in, already_checked_in, not_confirmed]
+        guest:
+          $ref: "#/components/schemas/Guest"
+        message:
+          type: string
+      required:
+        - status
+        - guest
+        - message
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: string
+        guestName:
+          type: string
+        guestCode:
+          type: string
+        type:
+          type: string
+          enum: [rsvp_confirmed, rsvp_declined, checked_in, created]
+        detail:
+          type: string
+        timestamp:
+          type: string
+      required:
+        - id
+        - guestName
+        - guestCode
+        - type
+        - detail
+        - timestamp
+
+    AdminSummary:
+      type: object
+      properties:
+        totalGuests:
+          type: integer
+        totalInvitedSeats:
+          type: integer
+        confirmedGuests:
+          type: integer
+        confirmedSeats:
+          type: integer
+        pendingGuests:
+          type: integer
+        pendingSeats:
+          type: integer
+        declinedGuests:
+          type: integer
+        checkedInGuests:
+          type: integer
+        checkedInSeats:
+          type: integer
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+      required:
+        - totalGuests
+        - totalInvitedSeats
+        - confirmedGuests
+        - confirmedSeats
+        - pendingGuests
+        - pendingSeats
+        - declinedGuests
+        - checkedInGuests
+        - checkedInSeats
+        - recentActivity

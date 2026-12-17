@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Manuel Lora — 60 Años"
+description = "Invitación digital bilingüe (ES/EN) para el cumpleaños #60 de Manuel Lora con estética de madera, whisky y cigarros, enlaces personalizados por invitado, confirmación RSVP, pases con código QR único y panel de administración con escáner de entrada protegido por PIN."
+version = "1.0.0"
+id = "artifacts/manuel-lora-60"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 26096
+
+[services.development]
+run = "pnpm --filter @workspace/manuel-lora-60 run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/manuel-lora-60", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/manuel-lora-60/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26096"
+BASE_PATH = "/"
