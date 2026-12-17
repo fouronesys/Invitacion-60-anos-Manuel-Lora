@@ -570,6 +570,10 @@ components:
           type: string
         rsvpDeadline:
           type: ["string", "null"]
+        rsvpNoteEs:
+          type: ["string", "null"]
+        rsvpNoteEn:
+          type: ["string", "null"]
         welcomeMessageEs:
           type: string
         welcomeMessageEn:
@@ -595,6 +599,8 @@ components:
         - themeEs
         - themeEn
         - rsvpDeadline
+        - rsvpNoteEs
+        - rsvpNoteEn
         - welcomeMessageEs
         - welcomeMessageEn
 
@@ -641,6 +647,10 @@ components:
           items:
             $ref: "#/components/schemas/ScheduleItem"
         rsvpDeadline:
+          type: ["string", "null"]
+        rsvpNoteEs:
+          type: ["string", "null"]
+        rsvpNoteEn:
           type: ["string", "null"]
         welcomeMessageEs:
           type: string

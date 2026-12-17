@@ -15,6 +15,8 @@ import { PageHead } from "./overview";
 
 const NULLABLE_KEYS = new Set<keyof EventSettingsUpdate>([
   "rsvpDeadline",
+  "rsvpNoteEs",
+  "rsvpNoteEn",
   "dressCodeNoteEs",
   "dressCodeNoteEn",
   "giftNoteEs",
@@ -31,7 +33,8 @@ const FIELDS: { k: keyof EventSettingsUpdate; l: string; area?: boolean }[] = [
   { k: "hotelBookingUrl", l: "Enlace de reserva" },
   { k: "organizerName", l: "Organizador" },
   { k: "organizerWhatsappUrl", l: "WhatsApp organizador" },
-  { k: "rsvpDeadline", l: "Fecha límite (ISO, opcional)" },
+  { k: "rsvpNoteEs", l: "Texto RSVP (ES, dejar vacío para ocultar)" },
+  { k: "rsvpNoteEn", l: "RSVP text (EN, leave blank to hide)" },
   { k: "dressCodeEs", l: "Vestimenta (ES)" },
   { k: "dressCodeEn", l: "Dress code (EN)" },
   { k: "dressCodeNoteEs", l: "Nota de vestimenta (ES, opcional)", area: true },

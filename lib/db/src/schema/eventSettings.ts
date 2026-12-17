@@ -22,6 +22,8 @@ export const eventSettingsTable = pgTable("event_settings", {
   themeEs: text("theme_es").notNull(),
   themeEn: text("theme_en").notNull(),
   rsvpDeadline: text("rsvp_deadline"),
+  rsvpNoteEs: text("rsvp_note_es"),
+  rsvpNoteEn: text("rsvp_note_en"),
   welcomeMessageEs: text("welcome_message_es").notNull(),
   welcomeMessageEn: text("welcome_message_en").notNull(),
   adminPinHash: text("admin_pin_hash").notNull(),

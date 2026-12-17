@@ -291,6 +291,8 @@ router.patch("/admin/event", requireAdmin, async (req, res) => {
         ...(updates.giftNoteEn !== undefined ? { giftNoteEn: updates.giftNoteEn } : {}),
         ...(updates.schedule !== undefined ? { scheduleJson: JSON.stringify(updates.schedule) } : {}),
         ...(updates.rsvpDeadline !== undefined ? { rsvpDeadline: updates.rsvpDeadline } : {}),
+        ...(updates.rsvpNoteEs !== undefined ? { rsvpNoteEs: updates.rsvpNoteEs } : {}),
+        ...(updates.rsvpNoteEn !== undefined ? { rsvpNoteEn: updates.rsvpNoteEn } : {}),
         ...(updates.welcomeMessageEs !== undefined
           ? { welcomeMessageEs: updates.welcomeMessageEs }
           : {}),

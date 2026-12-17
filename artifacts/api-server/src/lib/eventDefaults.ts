@@ -52,6 +52,8 @@ export const DEFAULT_GIFT_NOTE_ES =
   "Su presencia y buenos deseos son el mejor regalo para celebrar estos 60 años juntos.";
 export const DEFAULT_GIFT_NOTE_EN =
   "Your presence and warm wishes are the greatest gift as we celebrate 60 wonderful years.";
+export const DEFAULT_RSVP_NOTE_ES = "Favor confirme antes del 4 de enero 2027.";
+export const DEFAULT_RSVP_NOTE_EN = "Please confirm by January 4, 2027.";
 
 const OFFICIAL_HOTEL_URL =
   "https://www.marriott.com/event-reservations/reservation-link.mi?id=1796931157637&key=GRP&app=resvlink&_branch_match_id=1479106307519577118&_branch_referrer=H4sIAAAAAAAAA8soKSkottLXTywo0MtNLCrKzC8p0UvOz9UvSi3OyczLts9MsTU0tzSzNDY0NDU3MzZXy06ttHUPClBLLCiwLUotLgOpUqsrSk1LLSrKzEuPTyrKLy9OLbJ1zijKz00FAHyZ2RBgAAAA&inventoryMissing=true";
@@ -91,7 +93,9 @@ export async function ensureEventSettings(): Promise<EventSettingsRow> {
       scheduleJson: JSON.stringify(DEFAULT_SCHEDULE),
       themeEs: "Madera, Whisky y Cigarros",
       themeEn: "Wood, Whisky & Cigars",
-      rsvpDeadline: "2026-12-20",
+      rsvpDeadline: "2027-01-04",
+      rsvpNoteEs: DEFAULT_RSVP_NOTE_ES,
+      rsvpNoteEn: DEFAULT_RSVP_NOTE_EN,
       welcomeMessageEs:
         "Con inmensa alegría te invitamos a brindar y celebrar los 60 años de Manuel Lora en una velada inolvidable.",
       welcomeMessageEn:
@@ -159,6 +163,8 @@ export function serializeEvent(row: EventSettingsRow) {
     themeEs: row.themeEs,
     themeEn: row.themeEn,
     rsvpDeadline: row.rsvpDeadline ?? null,
+    rsvpNoteEs: row.rsvpNoteEs ?? null,
+    rsvpNoteEn: row.rsvpNoteEn ?? null,
     welcomeMessageEs: row.welcomeMessageEs,
     welcomeMessageEn: row.welcomeMessageEn,
   };

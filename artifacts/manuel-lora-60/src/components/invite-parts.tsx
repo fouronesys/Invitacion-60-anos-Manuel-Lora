@@ -102,8 +102,13 @@ export function Details({ ev, lang }: { ev: EventInfo; lang: Lang }) {
             </div>
           </>
         )}
-        {ev.rsvpDeadline && (
-          <p className="text-xs text-muted-foreground mt-6 tracking-wide">{t.rsvpBy} {fmtDate(ev.rsvpDeadline, lang).long}</p>
+        {(lang === "es" ? ev.rsvpNoteEs : ev.rsvpNoteEn)?.trim() && (
+          <div className="mt-6" data-testid="text-rsvp-note">
+            <div className="eyebrow">RSVP</div>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 tracking-wide">
+              {lang === "es" ? ev.rsvpNoteEs : ev.rsvpNoteEn}
+            </p>
+          </div>
         )}
       </div>
     </Reveal>

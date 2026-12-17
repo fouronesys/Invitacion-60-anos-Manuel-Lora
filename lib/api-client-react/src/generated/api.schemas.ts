@@ -49,6 +49,10 @@ export interface EventInfo {
   themeEn: string;
   /** @nullable */
   rsvpDeadline: string | null;
+  /** @nullable */
+  rsvpNoteEs: string | null;
+  /** @nullable */
+  rsvpNoteEn: string | null;
   welcomeMessageEs: string;
   welcomeMessageEn: string;
 }
@@ -81,6 +85,10 @@ export interface EventSettingsUpdate {
   schedule?: ScheduleItem[];
   /** @nullable */
   rsvpDeadline?: string | null;
+  /** @nullable */
+  rsvpNoteEs?: string | null;
+  /** @nullable */
+  rsvpNoteEn?: string | null;
   welcomeMessageEs?: string;
   welcomeMessageEn?: string;
 }

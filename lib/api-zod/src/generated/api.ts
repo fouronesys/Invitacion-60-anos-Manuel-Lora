@@ -47,6 +47,8 @@ export const GetEventInfoResponse = zod.object({
   "themeEs": zod.string(),
   "themeEn": zod.string(),
   "rsvpDeadline": zod.string().nullable(),
+  "rsvpNoteEs": zod.string().nullable(),
+  "rsvpNoteEn": zod.string().nullable(),
   "welcomeMessageEs": zod.string(),
   "welcomeMessageEn": zod.string()
 })
@@ -109,6 +111,8 @@ export const GetInvitationByCodeResponse = zod.object({
   "themeEs": zod.string(),
   "themeEn": zod.string(),
   "rsvpDeadline": zod.string().nullable(),
+  "rsvpNoteEs": zod.string().nullable(),
+  "rsvpNoteEn": zod.string().nullable(),
   "welcomeMessageEs": zod.string(),
   "welcomeMessageEn": zod.string()
 })
@@ -270,6 +274,8 @@ export const UpdateEventInfoBody = zod.object({
   "detailEn": zod.string().nullable()
 })).optional(),
   "rsvpDeadline": zod.string().nullish(),
+  "rsvpNoteEs": zod.string().nullish(),
+  "rsvpNoteEn": zod.string().nullish(),
   "welcomeMessageEs": zod.string().optional(),
   "welcomeMessageEn": zod.string().optional()
 })
@@ -301,6 +307,8 @@ export const UpdateEventInfoResponse = zod.object({
   "themeEs": zod.string(),
   "themeEn": zod.string(),
   "rsvpDeadline": zod.string().nullable(),
+  "rsvpNoteEs": zod.string().nullable(),
+  "rsvpNoteEn": zod.string().nullable(),
   "welcomeMessageEs": zod.string(),
   "welcomeMessageEn": zod.string()
 })
