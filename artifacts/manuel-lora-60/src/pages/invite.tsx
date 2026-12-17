@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { QRCodeCanvas } from "qrcode.react";
-import { Check, X, Download, Printer, Minus, Plus } from "lucide-react";
-import { useGetInvitationByCode, getGetInvitationByCodeQueryKey, useSubmitGuestRsvp, type Guest } from "@workspace/api-client-react";
+import { Check, X, Download, Printer, Minus, Plus, MessageCircle } from "lucide-react";
+import { useGetInvitationByCode, getGetInvitationByCodeQueryKey, useSubmitGuestRsvp, type EventInfo, type Guest } from "@workspace/api-client-react";
 import { T, errMsg, type Lang } from "@/lib/event";
 import { Hero, Countdown, Details, Schedule, GiftNote, Actions, Stay, Welcome, Footer, CigarBand, LangToggle, LoadingScreen, Reveal } from "@/components/invite-parts";
 import { useToast } from "@/hooks/use-toast";
@@ -11,6 +11,40 @@ import { useToast } from "@/hooks/use-toast";
 function fmtTable(tableName: string | null | undefined, label: string) {
   if (!tableName) return "";
   return /^(mesa|table)\b/i.test(tableName.trim()) ? tableName : `${label} ${tableName}`;
+}
+
+function buildConfirmWhatsappUrl(ev: EventInfo, g: Guest, lang: Lang): string {
+  const base = (ev.organizerWhatsappUrl || "").trim();
+  if (!base) return "";
+  const passes = g.attendingCount || g.maxPasses;
+  const text =
+    lang === "es"
+      ? [
+          `Hola ${ev.organizerName}, confirmo mi asistencia al cumpleaños #${ev.milestoneAge} de ${ev.honoreeName}.`,
+          `Invitado: ${g.name}`,
+          `Pases confirmados: ${passes}`,
+          g.dietaryNotes ? `Restricciones alimentarias: ${g.dietaryNotes}` : "",
+          g.guestMessage ? `Mensaje: ${g.guestMessage}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n")
+      : [
+          `Hello ${ev.organizerName}, I confirm my attendance to ${ev.honoreeName}'s ${ev.milestoneAge}th birthday celebration.`,
+          `Guest: ${g.name}`,
+          `Confirmed passes: ${passes}`,
+          g.dietaryNotes ? `Dietary notes: ${g.dietaryNotes}` : "",
+          g.guestMessage ? `Message: ${g.guestMessage}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n");
+  try {
+    const url = new URL(base);
+    url.searchParams.set("text", text);
+    return url.toString();
+  } catch {
+    const sep = base.includes("?") ? "&" : "?";
+    return `${base}${sep}text=${encodeURIComponent(text)}`;
+  }
 }
 
 export default function Invite() {
@@ -42,7 +76,7 @@ export default function Invite() {
         <Welcome ev={ev} lang={lang} />
         <Details ev={ev} lang={lang} />
         <Schedule ev={ev} lang={lang} />
-        <Rsvp guest={guest} lang={lang} code={code} />
+        <Rsvp guest={guest} ev={ev} lang={lang} code={code} />
         <GiftNote ev={ev} lang={lang} />
         <Actions ev={ev} lang={lang} />
       </div>
@@ -53,7 +87,7 @@ export default function Invite() {
   );
 }
 
-function Rsvp({ guest, lang, code }: { guest: Guest; lang: Lang; code: string }) {
+function Rsvp({ guest, ev, lang, code }: { guest: Guest; ev: EventInfo; lang: Lang; code: string }) {
   const t = T[lang];
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -69,12 +103,21 @@ function Rsvp({ guest, lang, code }: { guest: Guest; lang: Lang; code: string })
       onSuccess: (g) => {
         qc.setQueryData(getGetInvitationByCodeQueryKey(code), (old: { guest: Guest } | undefined) => old ? { ...old, guest: g } : old);
         setEditing(false);
+        if (g.rsvpStatus === "confirmed") {
+          const waUrl = buildConfirmWhatsappUrl(ev, g, lang);
+          if (waUrl) {
+            const win = window.open(waUrl, "_blank", "noopener,noreferrer");
+            if (!win) {
+              window.location.assign(waUrl);
+            }
+          }
+        }
       },
       onError: (e) => toast({ title: errMsg(e), variant: "destructive" }),
     });
   };
 
-  if (!editing && guest.rsvpStatus === "confirmed") return <Pass guest={guest} lang={lang} onChange={() => setEditing(true)} />;
+  if (!editing && guest.rsvpStatus === "confirmed") return <Pass guest={guest} ev={ev} lang={lang} onChange={() => setEditing(true)} />;
   if (!editing && guest.rsvpStatus === "declined") return (
     <Reveal className="engraved wood p-10 text-center">
       <p className="eyebrow">{t.rsvp}</p>
@@ -115,9 +158,10 @@ function Rsvp({ guest, lang, code }: { guest: Guest; lang: Lang; code: string })
   );
 }
 
-function Pass({ guest, lang, onChange }: { guest: Guest; lang: Lang; onChange: () => void }) {
+function Pass({ guest, ev, lang, onChange }: { guest: Guest; ev: EventInfo; lang: Lang; onChange: () => void }) {
   const t = T[lang];
   const wrap = useRef<HTMLDivElement>(null);
+  const waConfirmUrl = buildConfirmWhatsappUrl(ev, guest, lang);
   const download = () => {
     const qr = wrap.current?.querySelector("canvas"); if (!qr) return;
     const c = document.createElement("canvas"); c.width = 720; c.height = 1040;
@@ -157,7 +201,19 @@ function Pass({ guest, lang, onChange }: { guest: Guest; lang: Lang; onChange: (
         <p className="text-[0.7rem] italic font-display text-[hsl(30_30%_35%)]">{t.presentQr}</p>
       </div>
       <div className="grid grid-cols-1 sm:flex sm:justify-center gap-2.5 sm:gap-3 mt-6 no-print sm:flex-wrap max-w-sm sm:max-w-none mx-auto">
-        <button className="btn-gold min-h-11" onClick={download} data-testid="button-download-pass"><Download size={14} />{t.download}</button>
+        {waConfirmUrl && (
+          <a
+            href={waConfirmUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-gold min-h-11"
+            data-testid="link-whatsapp-confirm"
+          >
+            <MessageCircle size={14} />
+            {lang === "es" ? "Confirmar por WhatsApp" : "Confirm via WhatsApp"}
+          </a>
+        )}
+        <button className={waConfirmUrl ? "btn-line min-h-11" : "btn-gold min-h-11"} onClick={download} data-testid="button-download-pass"><Download size={14} />{t.download}</button>
         <button className="btn-line min-h-11" onClick={() => window.print()} data-testid="button-print-pass"><Printer size={14} />{t.print}</button>
         <button className="btn-line min-h-11" onClick={onChange} data-testid="button-change-rsvp">{t.change}</button>
       </div>
