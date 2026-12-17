@@ -14,8 +14,12 @@ function fmtTable(tableName: string | null | undefined, label: string) {
 }
 
 function buildConfirmWhatsappUrl(ev: EventInfo, g: Guest, lang: Lang): string {
-  const base = (ev.organizerWhatsappUrl || "").trim();
-  if (!base) return "";
+  const raw = (ev.organizerWhatsappUrl || "").trim();
+  if (!raw) return "";
+  // Upgrade legacy WhatsApp Business short link (which drops ?text= on many phones) to direct number link
+  const base = raw.includes("wa.me/message/I6RFZJUNKA6RA1")
+    ? "https://wa.me/18099432468"
+    : raw;
   const passes = g.attendingCount || g.maxPasses;
   const text =
     lang === "es"

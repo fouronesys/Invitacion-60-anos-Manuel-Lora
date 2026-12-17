@@ -83,7 +83,7 @@ export async function ensureEventSettings(): Promise<EventSettingsRow> {
       hotelName: "Marriott",
       hotelBookingUrl: OFFICIAL_HOTEL_URL,
       organizerName: "Lissette Fermin Eventos",
-      organizerWhatsappUrl: "https://wa.me/message/I6RFZJUNKA6RA1?src=qr",
+      organizerWhatsappUrl: "https://wa.me/18099432468",
       dressCodeEs: "Traje Cóctel Formal",
       dressCodeEn: "Formal Cocktail Attire",
       dressCodeNoteEs: DEFAULT_DRESS_NOTE_ES,
