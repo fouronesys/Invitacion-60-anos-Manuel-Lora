@@ -89,6 +89,11 @@ export function Details({ ev, lang }: { ev: EventInfo; lang: Lang }) {
         <div className="gold-rule my-7 sm:my-8" />
         <div className="eyebrow">{t.dress}</div>
         <div className="font-display italic text-2xl text-foreground mt-1" data-testid="text-dress">{lang === "es" ? ev.dressCodeEs : ev.dressCodeEn}</div>
+        {(lang === "es" ? ev.dressCodeNoteEs : ev.dressCodeNoteEn) && (
+          <p className="text-xs sm:text-sm text-muted-foreground mt-2 max-w-md mx-auto leading-relaxed">
+            {lang === "es" ? ev.dressCodeNoteEs : ev.dressCodeNoteEn}
+          </p>
+        )}
         <div className="eyebrow mt-6">{t.theme}</div>
         <div className="font-display italic text-xl text-foreground/85 mt-1">{lang === "es" ? ev.themeEs : ev.themeEn}</div>
         {ev.rsvpDeadline && (
@@ -122,6 +127,48 @@ export function Stay({ ev, lang }: { ev: EventInfo; lang: Lang }) {
         <p className="text-sm text-muted-foreground mt-3 leading-relaxed">{t.stayText}</p>
         <a className="btn-line mt-6 w-full sm:w-auto min-h-11" href={ev.hotelBookingUrl} target="_blank" rel="noreferrer" data-testid="link-hotel-2"><Hotel size={14} />{t.hotel}</a>
       </div>
+    </Reveal>
+  );
+}
+
+export function Schedule({ ev, lang }: { ev: EventInfo; lang: Lang }) {
+  if (!ev.schedule || ev.schedule.length === 0) return null;
+  const t = T[lang];
+  return (
+    <Reveal>
+      <div className="text-center mb-8">
+        <p className="eyebrow">{t.schedule}</p>
+        <div className="gold-rule w-20 mx-auto mt-4" />
+      </div>
+      <div className="engraved wood p-6 sm:p-10">
+        <ol className="relative border-l border-primary/30 ml-3 sm:ml-4 space-y-7">
+          {ev.schedule.map((item, idx) => {
+            const title = lang === "es" ? item.titleEs : item.titleEn;
+            const detail = lang === "es" ? item.detailEs : item.detailEn;
+            return (
+              <li key={`${item.time}-${idx}`} className="pl-6 sm:pl-8 relative">
+                <span className="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-background" />
+                <p className="font-mono text-xs tracking-[0.22em] uppercase text-primary">{item.time}</p>
+                <h3 className="font-display text-2xl text-foreground mt-1">{title}</h3>
+                {detail && <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{detail}</p>}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </Reveal>
+  );
+}
+
+export function GiftNote({ ev, lang }: { ev: EventInfo; lang: Lang }) {
+  const note = lang === "es" ? ev.giftNoteEs : ev.giftNoteEn;
+  if (!note || !note.trim()) return null;
+  const t = T[lang];
+  return (
+    <Reveal className="engraved wood px-6 py-8 sm:px-10 text-center max-w-xl mx-auto">
+      <p className="eyebrow">{t.gifts}</p>
+      <div className="gold-rule w-16 mx-auto my-4" />
+      <p className="font-display italic text-xl sm:text-2xl text-foreground/90 leading-relaxed">{note}</p>
     </Reveal>
   );
 }

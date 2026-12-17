@@ -15,4 +15,5 @@ export const ListGuestsStatus = {
   confirmed: 'confirmed',
   declined: 'declined',
   checked_in: 'checked_in',
+  not_sent: 'not_sent',
 } as const;

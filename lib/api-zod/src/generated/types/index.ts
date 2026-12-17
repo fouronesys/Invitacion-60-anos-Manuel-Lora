@@ -36,3 +36,4 @@ export * from './listGuestsStatus';
 export * from './rsvpSubmission';
 export * from './rsvpSubmissionPreferredLanguage';
 export * from './rsvpSubmissionStatus';
+export * from './scheduleItem';

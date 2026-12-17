@@ -13,6 +13,16 @@ export interface ErrorResponse {
   error: string;
 }
 
+export interface ScheduleItem {
+  time: string;
+  titleEs: string;
+  titleEn: string;
+  /** @nullable */
+  detailEs: string | null;
+  /** @nullable */
+  detailEn: string | null;
+}
+
 export interface EventInfo {
   honoreeName: string;
   milestoneAge: number;
@@ -26,6 +36,15 @@ export interface EventInfo {
   organizerWhatsappUrl: string;
   dressCodeEs: string;
   dressCodeEn: string;
+  /** @nullable */
+  dressCodeNoteEs: string | null;
+  /** @nullable */
+  dressCodeNoteEn: string | null;
+  /** @nullable */
+  giftNoteEs: string | null;
+  /** @nullable */
+  giftNoteEn: string | null;
+  schedule: ScheduleItem[];
   themeEs: string;
   themeEn: string;
   /** @nullable */
@@ -47,6 +66,15 @@ export interface EventSettingsUpdate {
   organizerWhatsappUrl?: string;
   dressCodeEs?: string;
   dressCodeEn?: string;
+  /** @nullable */
+  dressCodeNoteEs?: string | null;
+  /** @nullable */
+  dressCodeNoteEn?: string | null;
+  /** @nullable */
+  giftNoteEs?: string | null;
+  /** @nullable */
+  giftNoteEn?: string | null;
+  schedule?: ScheduleItem[];
   /** @nullable */
   rsvpDeadline?: string | null;
   welcomeMessageEs?: string;
@@ -95,6 +123,8 @@ export interface Guest {
   notes: string | null;
   /** @nullable */
   respondedAt: string | null;
+  /** @nullable */
+  inviteSentAt: string | null;
   /** @nullable */
   checkedInAt: string | null;
   checkedInSeats: number;
@@ -255,6 +285,7 @@ export interface CheckInResult {
   status: CheckInResultStatus;
   guest: Guest;
   message: string;
+  remainingSeats: number;
 }
 
 export type ActivityItemType = typeof ActivityItemType[keyof typeof ActivityItemType];
@@ -303,5 +334,6 @@ export const ListGuestsStatus = {
   confirmed: 'confirmed',
   declined: 'declined',
   checked_in: 'checked_in',
+  not_sent: 'not_sent',
 } as const;
 

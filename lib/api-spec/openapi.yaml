@@ -246,7 +246,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: [all, pending, confirmed, declined, checked_in]
+            enum: [all, pending, confirmed, declined, checked_in, not_sent]
         - name: search
           in: query
           required: false
@@ -425,6 +425,37 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /admin/guests/{id}/mark-sent:
+    post:
+      operationId: markGuestInviteSent
+      tags: [admin]
+      summary: Mark a guest invitation as sent via WhatsApp
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Guest updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guest"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Guest not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /admin/guests/{id}/undo-checkin:
     post:
       operationId: undoGuestCheckIn
@@ -474,6 +505,26 @@ components:
       required:
         - error
 
+    ScheduleItem:
+      type: object
+      properties:
+        time:
+          type: string
+        titleEs:
+          type: string
+        titleEn:
+          type: string
+        detailEs:
+          type: ["string", "null"]
+        detailEn:
+          type: ["string", "null"]
+      required:
+        - time
+        - titleEs
+        - titleEn
+        - detailEs
+        - detailEn
+
     EventInfo:
       type: object
       properties:
@@ -501,6 +552,18 @@ components:
           type: string
         dressCodeEn:
           type: string
+        dressCodeNoteEs:
+          type: ["string", "null"]
+        dressCodeNoteEn:
+          type: ["string", "null"]
+        giftNoteEs:
+          type: ["string", "null"]
+        giftNoteEn:
+          type: ["string", "null"]
+        schedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleItem"
         themeEs:
           type: string
         themeEn:
@@ -524,6 +587,11 @@ components:
         - organizerWhatsappUrl
         - dressCodeEs
         - dressCodeEn
+        - dressCodeNoteEs
+        - dressCodeNoteEn
+        - giftNoteEs
+        - giftNoteEn
+        - schedule
         - themeEs
         - themeEn
         - rsvpDeadline
@@ -556,6 +624,18 @@ components:
           type: string
         dressCodeEn:
           type: string
+        dressCodeNoteEs:
+          type: ["string", "null"]
+        dressCodeNoteEn:
+          type: ["string", "null"]
+        giftNoteEs:
+          type: ["string", "null"]
+        giftNoteEn:
+          type: ["string", "null"]
+        schedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleItem"
         rsvpDeadline:
           type: ["string", "null"]
         welcomeMessageEs:
@@ -600,6 +680,8 @@ components:
           type: ["string", "null"]
         respondedAt:
           type: ["string", "null"]
+        inviteSentAt:
+          type: ["string", "null"]
         checkedInAt:
           type: ["string", "null"]
         checkedInSeats:
@@ -623,6 +705,7 @@ components:
         - guestMessage
         - notes
         - respondedAt
+        - inviteSentAt
         - checkedInAt
         - checkedInSeats
         - createdAt
@@ -805,10 +888,13 @@ components:
           $ref: "#/components/schemas/Guest"
         message:
           type: string
+        remainingSeats:
+          type: integer
       required:
         - status
         - guest
         - message
+        - remainingSeats
 
     ActivityItem:
       type: object

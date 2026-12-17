@@ -5,6 +5,7 @@
  * API specification for Manuel Lora 60th Birthday Digital Invitation & Admin Panel
  * OpenAPI spec version: 0.1.0
  */
+import type { ScheduleItem } from './scheduleItem';
 
 export interface EventInfo {
   honoreeName: string;
@@ -19,6 +20,15 @@ export interface EventInfo {
   organizerWhatsappUrl: string;
   dressCodeEs: string;
   dressCodeEn: string;
+  /** @nullable */
+  dressCodeNoteEs: string | null;
+  /** @nullable */
+  dressCodeNoteEn: string | null;
+  /** @nullable */
+  giftNoteEs: string | null;
+  /** @nullable */
+  giftNoteEn: string | null;
+  schedule: ScheduleItem[];
   themeEs: string;
   themeEn: string;
   /** @nullable */

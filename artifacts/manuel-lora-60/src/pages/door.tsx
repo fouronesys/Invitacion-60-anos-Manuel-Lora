@@ -169,9 +169,9 @@ function DoorConsole() {
     qc.invalidateQueries({ queryKey: getGetAdminSummaryQueryKey() });
   };
 
-  const runCheckIn = (codeOrToken: string) => {
+  const runCheckIn = (codeOrToken: string, checkedInSeats?: number) => {
     mutateRef.current(
-      { data: { codeOrToken } },
+      { data: { codeOrToken, ...(checkedInSeats ? { checkedInSeats } : {}) } },
       {
         onSuccess: (r) => {
           setResult(r);
@@ -325,12 +325,13 @@ function DoorConsole() {
             >
               {result.guest.name}
             </p>
+            <p className="text-xs sm:text-sm text-foreground/80 mt-1.5">{result.message}</p>
 
             <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-foreground/15 text-center">
               <div>
-                <p className="text-[0.58rem] tracking-[0.2em] uppercase text-foreground/60">Pases</p>
+                <p className="text-[0.58rem] tracking-[0.2em] uppercase text-foreground/60">En sala</p>
                 <p className="font-display text-2xl text-foreground mt-0.5">
-                  {result.guest.checkedInSeats || result.guest.attendingCount || result.guest.maxPasses}
+                  {result.guest.checkedInSeats}/{result.guest.attendingCount || result.guest.maxPasses}
                 </p>
               </div>
               <div className="border-x border-foreground/15 px-1">
@@ -340,9 +341,9 @@ function DoorConsole() {
                 </p>
               </div>
               <div>
-                <p className="text-[0.58rem] tracking-[0.2em] uppercase text-foreground/60">Código</p>
-                <p className="font-mono text-xs text-foreground/90 mt-2 truncate">
-                  {result.guest.inviteCode}
+                <p className="text-[0.58rem] tracking-[0.2em] uppercase text-foreground/60">Faltan</p>
+                <p className="font-display text-2xl text-primary mt-0.5">
+                  {result.remainingSeats}
                 </p>
               </div>
             </div>
@@ -356,6 +357,16 @@ function DoorConsole() {
                 <Check size={15} />
                 Listo · Siguiente
               </button>
+              {result.remainingSeats > 0 && (
+                <button
+                  className="btn-line min-h-11"
+                  disabled={checkIn.isPending}
+                  onClick={() => runCheckIn(result.guest.inviteCode, 1)}
+                  data-testid="button-door-add-one"
+                >
+                  +1 acompañante
+                </button>
+              )}
               {result.guest.checkedInAt && (
                 <button
                   className="btn-line min-h-11"
@@ -450,41 +461,61 @@ function DoorConsole() {
                   Sin coincidencias en la lista. Pulsa Validar si es un token QR.
                 </p>
               ) : (
-                matches.map((g: Guest) => (
-                  <div
-                    key={g.id}
-                    className="py-3 flex items-center justify-between gap-3"
-                    data-testid={`door-match-${g.id}`}
-                  >
-                    <div className="min-w-0">
-                      <p className="font-display text-lg text-foreground truncate">{g.name}</p>
-                      <p className="text-[0.7rem] text-muted-foreground truncate">
-                        {g.attendingCount || g.maxPasses}{" "}
-                        {(g.attendingCount || g.maxPasses) === 1 ? "pase" : "pases"}
-                        {g.tableName ? ` · ${g.tableName}` : ""} ·{" "}
-                        <span className="font-mono">{g.inviteCode}</span>
-                      </p>
+                matches.map((g: Guest) => {
+                  const expected = g.attendingCount || g.maxPasses;
+                  const remaining = Math.max(0, expected - (g.checkedInSeats || 0));
+                  return (
+                    <div
+                      key={g.id}
+                      className="py-3 flex items-center justify-between gap-2"
+                      data-testid={`door-match-${g.id}`}
+                    >
+                      <div className="min-w-0">
+                        <p className="font-display text-lg text-foreground truncate">{g.name}</p>
+                        <p className="text-[0.7rem] text-muted-foreground truncate">
+                          {g.checkedInSeats}/{expected} en sala
+                          {g.tableName ? ` · ${g.tableName}` : ""} ·{" "}
+                          <span className="font-mono">{g.inviteCode}</span>
+                        </p>
+                      </div>
+                      {remaining === 0 ? (
+                        <span className="shrink-0 text-[0.65rem] tracking-[0.18em] uppercase px-2.5 py-1.5 rounded-sm bg-[hsl(140_35%_45%/.15)] text-[hsl(140_45%_68%)] border border-[hsl(140_35%_45%/.4)]">
+                          Completo
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {remaining > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                runCheckIn(g.inviteCode, 1);
+                                setQuery("");
+                              }}
+                              disabled={checkIn.isPending}
+                              className="btn-line !py-2 !px-2.5"
+                              title="Registrar solo 1 acompañante"
+                              data-testid={`button-door-quick-one-${g.id}`}
+                            >
+                              +1
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              runCheckIn(g.inviteCode, remaining);
+                              setQuery("");
+                            }}
+                            disabled={checkIn.isPending}
+                            className="btn-gold !py-2 !px-3"
+                            data-testid={`button-door-quick-${g.id}`}
+                          >
+                            {remaining > 1 ? `Todos (${remaining})` : "Registrar"}
+                          </button>
+                        </div>
+                      )}
                     </div>
-                    {g.checkedInAt ? (
-                      <span className="shrink-0 text-[0.65rem] tracking-[0.18em] uppercase px-2.5 py-1.5 rounded-sm bg-[hsl(140_35%_45%/.15)] text-[hsl(140_45%_68%)] border border-[hsl(140_35%_45%/.4)]">
-                        En sala
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          runCheckIn(g.inviteCode);
-                          setQuery("");
-                        }}
-                        disabled={checkIn.isPending}
-                        className="btn-gold !py-2 !px-3.5 shrink-0"
-                        data-testid={`button-door-quick-${g.id}`}
-                      >
-                        Registrar
-                      </button>
-                    )}
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}

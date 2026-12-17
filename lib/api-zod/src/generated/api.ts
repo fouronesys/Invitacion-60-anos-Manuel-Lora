@@ -33,6 +33,17 @@ export const GetEventInfoResponse = zod.object({
   "organizerWhatsappUrl": zod.string(),
   "dressCodeEs": zod.string(),
   "dressCodeEn": zod.string(),
+  "dressCodeNoteEs": zod.string().nullable(),
+  "dressCodeNoteEn": zod.string().nullable(),
+  "giftNoteEs": zod.string().nullable(),
+  "giftNoteEn": zod.string().nullable(),
+  "schedule": zod.array(zod.object({
+  "time": zod.string(),
+  "titleEs": zod.string(),
+  "titleEn": zod.string(),
+  "detailEs": zod.string().nullable(),
+  "detailEn": zod.string().nullable()
+})),
   "themeEs": zod.string(),
   "themeEn": zod.string(),
   "rsvpDeadline": zod.string().nullable(),
@@ -66,6 +77,7 @@ export const GetInvitationByCodeResponse = zod.object({
   "guestMessage": zod.string().nullable(),
   "notes": zod.string().nullable(),
   "respondedAt": zod.string().nullable(),
+  "inviteSentAt": zod.string().nullable(),
   "checkedInAt": zod.string().nullable(),
   "checkedInSeats": zod.int(),
   "createdAt": zod.string()
@@ -83,6 +95,17 @@ export const GetInvitationByCodeResponse = zod.object({
   "organizerWhatsappUrl": zod.string(),
   "dressCodeEs": zod.string(),
   "dressCodeEn": zod.string(),
+  "dressCodeNoteEs": zod.string().nullable(),
+  "dressCodeNoteEn": zod.string().nullable(),
+  "giftNoteEs": zod.string().nullable(),
+  "giftNoteEn": zod.string().nullable(),
+  "schedule": zod.array(zod.object({
+  "time": zod.string(),
+  "titleEs": zod.string(),
+  "titleEn": zod.string(),
+  "detailEs": zod.string().nullable(),
+  "detailEn": zod.string().nullable()
+})),
   "themeEs": zod.string(),
   "themeEn": zod.string(),
   "rsvpDeadline": zod.string().nullable(),
@@ -128,6 +151,7 @@ export const SubmitGuestRsvpResponse = zod.object({
   "guestMessage": zod.string().nullable(),
   "notes": zod.string().nullable(),
   "respondedAt": zod.string().nullable(),
+  "inviteSentAt": zod.string().nullable(),
   "checkedInAt": zod.string().nullable(),
   "checkedInSeats": zod.int(),
   "createdAt": zod.string()
@@ -232,6 +256,17 @@ export const UpdateEventInfoBody = zod.object({
   "organizerWhatsappUrl": zod.string().optional(),
   "dressCodeEs": zod.string().optional(),
   "dressCodeEn": zod.string().optional(),
+  "dressCodeNoteEs": zod.string().nullish(),
+  "dressCodeNoteEn": zod.string().nullish(),
+  "giftNoteEs": zod.string().nullish(),
+  "giftNoteEn": zod.string().nullish(),
+  "schedule": zod.array(zod.object({
+  "time": zod.string(),
+  "titleEs": zod.string(),
+  "titleEn": zod.string(),
+  "detailEs": zod.string().nullable(),
+  "detailEn": zod.string().nullable()
+})).optional(),
   "rsvpDeadline": zod.string().nullish(),
   "welcomeMessageEs": zod.string().optional(),
   "welcomeMessageEn": zod.string().optional()
@@ -250,6 +285,17 @@ export const UpdateEventInfoResponse = zod.object({
   "organizerWhatsappUrl": zod.string(),
   "dressCodeEs": zod.string(),
   "dressCodeEn": zod.string(),
+  "dressCodeNoteEs": zod.string().nullable(),
+  "dressCodeNoteEn": zod.string().nullable(),
+  "giftNoteEs": zod.string().nullable(),
+  "giftNoteEn": zod.string().nullable(),
+  "schedule": zod.array(zod.object({
+  "time": zod.string(),
+  "titleEs": zod.string(),
+  "titleEn": zod.string(),
+  "detailEs": zod.string().nullable(),
+  "detailEn": zod.string().nullable()
+})),
   "themeEs": zod.string(),
   "themeEn": zod.string(),
   "rsvpDeadline": zod.string().nullable(),
@@ -262,7 +308,7 @@ export const UpdateEventInfoResponse = zod.object({
  * @summary List guests with optional status and search filters
  */
 export const ListGuestsQueryParams = zod.object({
-  "status": zod.enum(['all', 'pending', 'confirmed', 'declined', 'checked_in']).optional(),
+  "status": zod.enum(['all', 'pending', 'confirmed', 'declined', 'checked_in', 'not_sent']).optional(),
   "search": zod.coerce.string().optional()
 })
 
@@ -283,6 +329,7 @@ export const ListGuestsResponseItem = zod.object({
   "guestMessage": zod.string().nullable(),
   "notes": zod.string().nullable(),
   "respondedAt": zod.string().nullable(),
+  "inviteSentAt": zod.string().nullable(),
   "checkedInAt": zod.string().nullable(),
   "checkedInSeats": zod.int(),
   "createdAt": zod.string()
@@ -328,6 +375,7 @@ export const CreateGuestResponse = zod.object({
   "guestMessage": zod.string().nullable(),
   "notes": zod.string().nullable(),
   "respondedAt": zod.string().nullable(),
+  "inviteSentAt": zod.string().nullable(),
   "checkedInAt": zod.string().nullable(),
   "checkedInSeats": zod.int(),
   "createdAt": zod.string()
@@ -377,6 +425,7 @@ export const BulkCreateGuestsResponse = zod.object({
   "guestMessage": zod.string().nullable(),
   "notes": zod.string().nullable(),
   "respondedAt": zod.string().nullable(),
+  "inviteSentAt": zod.string().nullable(),
   "checkedInAt": zod.string().nullable(),
   "checkedInSeats": zod.int(),
   "createdAt": zod.string()
@@ -431,6 +480,7 @@ export const UpdateGuestResponse = zod.object({
   "guestMessage": zod.string().nullable(),
   "notes": zod.string().nullable(),
   "respondedAt": zod.string().nullable(),
+  "inviteSentAt": zod.string().nullable(),
   "checkedInAt": zod.string().nullable(),
   "checkedInSeats": zod.int(),
   "createdAt": zod.string()
@@ -483,11 +533,44 @@ export const CheckInGuestResponse = zod.object({
   "guestMessage": zod.string().nullable(),
   "notes": zod.string().nullable(),
   "respondedAt": zod.string().nullable(),
+  "inviteSentAt": zod.string().nullable(),
   "checkedInAt": zod.string().nullable(),
   "checkedInSeats": zod.int(),
   "createdAt": zod.string()
 }),
-  "message": zod.string()
+  "message": zod.string(),
+  "remainingSeats": zod.int()
+})
+
+
+/**
+ * @summary Mark a guest invitation as sent via WhatsApp
+ */
+export const MarkGuestInviteSentParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const MarkGuestInviteSentResponse = zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "inviteCode": zod.string(),
+  "qrToken": zod.string(),
+  "phone": zod.string().nullable(),
+  "email": zod.string().nullable(),
+  "maxPasses": zod.int(),
+  "attendingCount": zod.int(),
+  "rsvpStatus": zod.enum(['pending', 'confirmed', 'declined']),
+  "preferredLanguage": zod.enum(['es', 'en']),
+  "tableName": zod.string().nullable(),
+  "groupLabel": zod.string().nullable(),
+  "dietaryNotes": zod.string().nullable(),
+  "guestMessage": zod.string().nullable(),
+  "notes": zod.string().nullable(),
+  "respondedAt": zod.string().nullable(),
+  "inviteSentAt": zod.string().nullable(),
+  "checkedInAt": zod.string().nullable(),
+  "checkedInSeats": zod.int(),
+  "createdAt": zod.string()
 })
 
 
@@ -515,6 +598,7 @@ export const UndoGuestCheckInResponse = zod.object({
   "guestMessage": zod.string().nullable(),
   "notes": zod.string().nullable(),
   "respondedAt": zod.string().nullable(),
+  "inviteSentAt": zod.string().nullable(),
   "checkedInAt": zod.string().nullable(),
   "checkedInSeats": zod.int(),
   "createdAt": zod.string()

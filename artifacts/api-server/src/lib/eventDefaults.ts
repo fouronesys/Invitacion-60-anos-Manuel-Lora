@@ -5,6 +5,54 @@ import { hashPin } from "./auth";
 
 export const DEFAULT_ADMIN_PIN = "602027";
 
+export interface ScheduleItemRecord {
+  time: string;
+  titleEs: string;
+  titleEn: string;
+  detailEs: string | null;
+  detailEn: string | null;
+}
+
+export const DEFAULT_SCHEDULE: ScheduleItemRecord[] = [
+  {
+    time: "7:30 P.M.",
+    titleEs: "Cóctel de bienvenida",
+    titleEn: "Welcome Cocktail",
+    detailEs: "Recepción en Salón Summa con selección de whiskys y música en vivo.",
+    detailEn: "Reception at Salón Summa with curated whiskies and live music.",
+  },
+  {
+    time: "8:30 P.M.",
+    titleEs: "Cena de celebración",
+    titleEn: "Celebration Dinner",
+    detailEs: "Servicio de cena y maridaje en honor a Manuel.",
+    detailEn: "Dinner service and pairings in honor of Manuel.",
+  },
+  {
+    time: "10:00 P.M.",
+    titleEs: "Brindis por los 60 años",
+    titleEn: "60th Birthday Toast",
+    detailEs: "Palabras, brindis y corte del pastel.",
+    detailEn: "Speeches, toast, and cake cutting.",
+  },
+  {
+    time: "10:30 P.M.",
+    titleEs: "Barra de whisky, cigarros y celebración",
+    titleEn: "Whisky Bar, Cigars & Celebration",
+    detailEs: "Lounge de cigarros artesanales, tragos y baile hasta el cierre.",
+    detailEn: "Hand-rolled cigar lounge, spirits, and dancing into the night.",
+  },
+];
+
+export const DEFAULT_DRESS_NOTE_ES =
+  "Sugerimos tonos oscuros, madera, tierra, champán o negro para armonizar con la velada.";
+export const DEFAULT_DRESS_NOTE_EN =
+  "Dark tones, wood hues, earth, champagne, or black are suggested to match the evening.";
+export const DEFAULT_GIFT_NOTE_ES =
+  "Su presencia y buenos deseos son el mejor regalo para celebrar estos 60 años juntos.";
+export const DEFAULT_GIFT_NOTE_EN =
+  "Your presence and warm wishes are the greatest gift as we celebrate 60 wonderful years.";
+
 const OFFICIAL_HOTEL_URL =
   "https://www.marriott.com/event-reservations/reservation-link.mi?id=1796931157637&key=GRP&app=resvlink&_branch_match_id=1479106307519577118&_branch_referrer=H4sIAAAAAAAAA8soKSkottLXTywo0MtNLCrKzC8p0UvOz9UvSi3OyczLts9MsTU0tzSzNDY0NDU3MzZXy06ttHUPClBLLCiwLUotLgOpUqsrSk1LLSrKzEuPTyrKLy9OLbJ1zijKz00FAHyZ2RBgAAAA&inventoryMissing=true";
 
@@ -36,6 +84,11 @@ export async function ensureEventSettings(): Promise<EventSettingsRow> {
       organizerWhatsappUrl: "https://wa.me/message/I6RFZJUNKA6RA1?src=qr",
       dressCodeEs: "Traje Cóctel Formal",
       dressCodeEn: "Formal Cocktail Attire",
+      dressCodeNoteEs: DEFAULT_DRESS_NOTE_ES,
+      dressCodeNoteEn: DEFAULT_DRESS_NOTE_EN,
+      giftNoteEs: DEFAULT_GIFT_NOTE_ES,
+      giftNoteEn: DEFAULT_GIFT_NOTE_EN,
+      scheduleJson: JSON.stringify(DEFAULT_SCHEDULE),
       themeEs: "Madera, Whisky y Cigarros",
       themeEn: "Wood, Whisky & Cigars",
       rsvpDeadline: "2026-12-20",
@@ -65,6 +118,25 @@ export async function ensureEventSettings(): Promise<EventSettingsRow> {
   return fetched;
 }
 
+function parseSchedule(raw: string | null | undefined): ScheduleItemRecord[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item) => item && typeof item.time === "string" && typeof item.titleEs === "string")
+      .map((item) => ({
+        time: String(item.time),
+        titleEs: String(item.titleEs),
+        titleEn: String(item.titleEn || item.titleEs),
+        detailEs: item.detailEs ? String(item.detailEs) : null,
+        detailEn: item.detailEn ? String(item.detailEn) : null,
+      }));
+  } catch {
+    return [];
+  }
+}
+
 export function serializeEvent(row: EventSettingsRow) {
   return {
     honoreeName: row.honoreeName,
@@ -79,6 +151,11 @@ export function serializeEvent(row: EventSettingsRow) {
     organizerWhatsappUrl: row.organizerWhatsappUrl,
     dressCodeEs: row.dressCodeEs,
     dressCodeEn: row.dressCodeEn,
+    dressCodeNoteEs: row.dressCodeNoteEs ?? null,
+    dressCodeNoteEn: row.dressCodeNoteEn ?? null,
+    giftNoteEs: row.giftNoteEs ?? null,
+    giftNoteEn: row.giftNoteEn ?? null,
+    schedule: parseSchedule(row.scheduleJson),
     themeEs: row.themeEs,
     themeEn: row.themeEn,
     rsvpDeadline: row.rsvpDeadline ?? null,
@@ -111,6 +188,7 @@ export function serializeGuest(row: GuestRow) {
     guestMessage: row.guestMessage ?? null,
     notes: row.notes ?? null,
     respondedAt: row.respondedAt ? row.respondedAt.toISOString() : null,
+    inviteSentAt: row.inviteSentAt ? row.inviteSentAt.toISOString() : null,
     checkedInAt: row.checkedInAt ? row.checkedInAt.toISOString() : null,
     checkedInSeats: row.checkedInSeats,
     createdAt: row.createdAt.toISOString(),

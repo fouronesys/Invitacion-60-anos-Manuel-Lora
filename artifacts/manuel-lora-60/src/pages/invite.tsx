@@ -5,7 +5,7 @@ import { QRCodeCanvas } from "qrcode.react";
 import { Check, X, Download, Printer, Minus, Plus } from "lucide-react";
 import { useGetInvitationByCode, getGetInvitationByCodeQueryKey, useSubmitGuestRsvp, type Guest } from "@workspace/api-client-react";
 import { T, errMsg, type Lang } from "@/lib/event";
-import { Hero, Countdown, Details, Actions, Stay, Welcome, Footer, CigarBand, LangToggle, LoadingScreen, Reveal } from "@/components/invite-parts";
+import { Hero, Countdown, Details, Schedule, GiftNote, Actions, Stay, Welcome, Footer, CigarBand, LangToggle, LoadingScreen, Reveal } from "@/components/invite-parts";
 import { useToast } from "@/hooks/use-toast";
 
 function fmtTable(tableName: string | null | undefined, label: string) {
@@ -41,7 +41,9 @@ export default function Invite() {
         <Countdown ev={ev} lang={lang} />
         <Welcome ev={ev} lang={lang} />
         <Details ev={ev} lang={lang} />
+        <Schedule ev={ev} lang={lang} />
         <Rsvp guest={guest} lang={lang} code={code} />
+        <GiftNote ev={ev} lang={lang} />
         <Actions ev={ev} lang={lang} />
       </div>
       <CigarBand lang={lang} />

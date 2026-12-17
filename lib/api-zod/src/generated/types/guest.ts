@@ -34,6 +34,8 @@ export interface Guest {
   /** @nullable */
   respondedAt: string | null;
   /** @nullable */
+  inviteSentAt: string | null;
+  /** @nullable */
   checkedInAt: string | null;
   checkedInSeats: number;
   createdAt: string;

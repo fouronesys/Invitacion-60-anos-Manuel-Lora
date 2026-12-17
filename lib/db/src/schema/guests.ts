@@ -17,6 +17,7 @@ export const guestsTable = pgTable("guests", {
   guestMessage: text("guest_message"),
   notes: text("notes"),
   respondedAt: timestamp("responded_at"),
+  inviteSentAt: timestamp("invite_sent_at"),
   checkedInAt: timestamp("checked_in_at"),
   checkedInSeats: integer("checked_in_seats").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),

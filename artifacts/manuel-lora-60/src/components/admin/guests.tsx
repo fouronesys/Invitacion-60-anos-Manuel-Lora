@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { QRCodeCanvas } from "qrcode.react";
-import { Plus, Upload, Download, Search, Copy, MessageCircle, QrCode, Pencil, Trash2, Users } from "lucide-react";
+import { Plus, Upload, Download, Search, Copy, MessageCircle, QrCode, Pencil, Trash2, Users, Bell, Check } from "lucide-react";
 import {
-  useListGuests, getListGuestsQueryKey, getGetAdminSummaryQueryKey, useCreateGuest, useBulkCreateGuests, useUpdateGuest, useDeleteGuest,
+  useListGuests, getListGuestsQueryKey, getGetAdminSummaryQueryKey, useCreateGuest, useBulkCreateGuests, useUpdateGuest, useDeleteGuest, useMarkGuestInviteSent,
   type Guest, type ListGuestsStatus, type GuestInput,
 } from "@workspace/api-client-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,7 +12,12 @@ import { errMsg } from "@/lib/event";
 import { PageHead } from "./overview";
 
 const FILTERS: { id: ListGuestsStatus; label: string }[] = [
-  { id: "all", label: "Todos" }, { id: "pending", label: "Pendientes" }, { id: "confirmed", label: "Confirmados" }, { id: "declined", label: "Declinados" }, { id: "checked_in", label: "En puerta" },
+  { id: "all", label: "Todos" },
+  { id: "not_sent", label: "Sin enviar" },
+  { id: "pending", label: "Pendientes" },
+  { id: "confirmed", label: "Confirmados" },
+  { id: "declined", label: "Declinados" },
+  { id: "checked_in", label: "En puerta" },
 ];
 const STATUS: Record<string, string> = { pending: "Pendiente", confirmed: "Confirmado", declined: "Declinado" };
 
@@ -21,6 +26,13 @@ function waLink(g: Guest) {
   const msg = g.preferredLanguage === "en"
     ? `Dear ${g.name}, it would be an honor to have you at Manuel Lora's 60th birthday celebration. Your personal invitation (${g.maxPasses} ${g.maxPasses === 1 ? "pass" : "passes"}) is here: ${inviteUrl(g)}`
     : `Estimado/a ${g.name}, será un honor contar con usted en la celebración de los 60 años de Manuel Lora. Su invitación personal (${g.maxPasses} ${g.maxPasses === 1 ? "pase" : "pases"}) está aquí: ${inviteUrl(g)}`;
+  const phone = (g.phone ?? "").replace(/\D/g, "");
+  return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+}
+function waReminderLink(g: Guest) {
+  const msg = g.preferredLanguage === "en"
+    ? `Hello ${g.name}, a gentle reminder to kindly confirm your attendance for Manuel Lora's 60th birthday celebration using your personal link: ${inviteUrl(g)}`
+    : `Hola ${g.name}, un cariñoso recordatorio para confirmar su asistencia a los 60 años de Manuel Lora en su enlace personal: ${inviteUrl(g)}`;
   const phone = (g.phone ?? "").replace(/\D/g, "");
   return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
 }
@@ -37,6 +49,18 @@ export function Guests() {
   const { toast } = useToast();
   const qc = useQueryClient();
   const remove = useDeleteGuest();
+  const markSent = useMarkGuestInviteSent();
+
+  const handleMarkSent = (g: Guest) => {
+    markSent.mutate(
+      { id: g.id },
+      {
+        onSuccess: () => {
+          qc.invalidateQueries({ queryKey: getListGuestsQueryKey() });
+        },
+      },
+    );
+  };
 
   const exportCsv = () => {
     const rows = [["Nombre", "Codigo", "Telefono", "Email", "Pases", "Asistentes", "Estado", "Mesa", "Grupo", "Idioma", "Dieta", "Mensaje", "Llegada", "Enlace"]];
@@ -77,23 +101,32 @@ export function Guests() {
             {guests.map((g) => (
               <div key={g.id} className="py-4 flex flex-col lg:flex-row lg:items-center gap-3 hover:bg-card/60 px-2 transition-colors" data-testid={`row-guest-${g.id}`}>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-3 flex-wrap">
+                  <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="font-display text-xl">{g.name}</span>
                     <span className={`text-[0.6rem] tracking-[0.2em] uppercase px-2 py-0.5 border ${g.checkedInAt ? "border-[hsl(140_35%_45%)] text-[hsl(140_35%_60%)]" : g.rsvpStatus === "confirmed" ? "border-primary text-primary" : g.rsvpStatus === "declined" ? "border-destructive/60 text-destructive" : "border-border text-muted-foreground"}`} data-testid={`status-guest-${g.id}`}>
-                      {g.checkedInAt ? "En puerta" : STATUS[g.rsvpStatus]}
+                      {g.checkedInAt ? `En puerta (${g.checkedInSeats})` : STATUS[g.rsvpStatus]}
                     </span>
+                    {g.inviteSentAt ? (
+                      <span className="inline-flex items-center gap-1 text-[0.58rem] tracking-[0.18em] uppercase px-2 py-0.5 border border-primary/30 text-primary/80" data-testid={`sent-guest-${g.id}`}>
+                        <Check size={10} />Enviada
+                      </span>
+                    ) : (
+                      <span className="text-[0.58rem] tracking-[0.18em] uppercase px-2 py-0.5 border border-border/60 text-muted-foreground/70" data-testid={`unsent-guest-${g.id}`}>
+                        Sin enviar
+                      </span>
+                    )}
                   </div>
                   <div className="text-xs text-muted-foreground mt-1 flex flex-wrap gap-x-4">
                     <span className="font-mono text-primary/80">{g.inviteCode}</span>
                     <span>{g.rsvpStatus === "confirmed" ? `${g.attendingCount}/${g.maxPasses}` : g.maxPasses} pases</span>
-                    {g.tableName && <span>Mesa {g.tableName}</span>}
+                    {g.tableName && <span>{g.tableName}</span>}
                     {g.groupLabel && <span>{g.groupLabel}</span>}
                     {g.phone && <span>{g.phone}</span>}
                     <span>{g.preferredLanguage.toUpperCase()}</span>
                   </div>
                   {(g.dietaryNotes || g.guestMessage) && <p className="text-xs italic text-foreground/70 mt-1 truncate">{[g.dietaryNotes, g.guestMessage].filter(Boolean).join(" · ")}</p>}
                 </div>
-                <div className="flex gap-1">
+                <div className="flex flex-wrap gap-1">
                   {[
                     { i: Copy, l: "Copiar enlace", f: () => copy(g), id: "copy" },
                     { i: QrCode, l: "Pase QR", f: () => setQr(g), id: "qr" },
@@ -102,7 +135,29 @@ export function Guests() {
                   ].map(({ i: I, l, f, id }) => (
                     <button key={id} title={l} onClick={f} className="p-2.5 border border-border hover:border-primary hover:text-primary rounded-sm transition-colors" data-testid={`button-${id}-${g.id}`}><I size={14} /></button>
                   ))}
-                  <a href={waLink(g)} target="_blank" rel="noreferrer" className="btn-gold !py-2 !px-3" data-testid={`button-whatsapp-${g.id}`}><MessageCircle size={14} />Enviar</a>
+                  {g.inviteSentAt && g.rsvpStatus === "pending" && (
+                    <a
+                      href={waReminderLink(g)}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => handleMarkSent(g)}
+                      className="btn-line !py-2 !px-3"
+                      title="Enviar recordatorio por WhatsApp"
+                      data-testid={`button-reminder-${g.id}`}
+                    >
+                      <Bell size={13} />Recordatorio
+                    </a>
+                  )}
+                  <a
+                    href={waLink(g)}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => handleMarkSent(g)}
+                    className="btn-gold !py-2 !px-3"
+                    data-testid={`button-whatsapp-${g.id}`}
+                  >
+                    <MessageCircle size={14} />{g.inviteSentAt ? "Reenviar" : "Enviar"}
+                  </a>
                 </div>
               </div>
             ))}

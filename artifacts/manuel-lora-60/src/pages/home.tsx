@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { ArrowRight } from "lucide-react";
 import { useGetEventInfo } from "@workspace/api-client-react";
 import { T, type Lang } from "@/lib/event";
-import { Hero, Countdown, Details, Actions, Stay, Welcome, Footer, CigarBand, LangToggle, LoadingScreen, ErrorScreen, Reveal } from "@/components/invite-parts";
+import { Hero, Countdown, Details, Schedule, GiftNote, Actions, Stay, Welcome, Footer, CigarBand, LangToggle, LoadingScreen, ErrorScreen, Reveal } from "@/components/invite-parts";
 
 export default function Home() {
   const [lang, setLang] = useState<Lang>("es");
@@ -21,6 +21,8 @@ export default function Home() {
         <Countdown ev={ev} lang={lang} />
         <Welcome ev={ev} lang={lang} />
         <Details ev={ev} lang={lang} />
+        <Schedule ev={ev} lang={lang} />
+        <GiftNote ev={ev} lang={lang} />
         <Actions ev={ev} lang={lang} />
       </div>
       <CigarBand lang={lang} />

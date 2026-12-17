@@ -1441,6 +1441,78 @@ export const useCheckInGuest = <TError = ErrorType<ErrorResponse>,
       return useMutation(getCheckInGuestMutationOptions(options), queryClient);
     }
 
+export const getMarkGuestInviteSentUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/guests/${id}/mark-sent`
+}
+
+/**
+ * @summary Mark a guest invitation as sent via WhatsApp
+ */
+export const markGuestInviteSent = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Guest> => {
+
+  return customFetch<Guest>(getMarkGuestInviteSentUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getMarkGuestInviteSentMutationKey = () => ['markGuestInviteSent'] as const;
+
+export const getMarkGuestInviteSentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markGuestInviteSent>>, TError,MarkGuestInviteSentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof markGuestInviteSent>>, TError,MarkGuestInviteSentMutationVariables, TContext> => {
+
+const mutationKey = getMarkGuestInviteSentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markGuestInviteSent>>, MarkGuestInviteSentMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  markGuestInviteSent(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkGuestInviteSentMutationResult = NonNullable<Awaited<ReturnType<typeof markGuestInviteSent>>>
+
+    export type MarkGuestInviteSentMutationError = ErrorType<ErrorResponse>
+    export type MarkGuestInviteSentMutationVariables = {id: number}
+
+    /** @summary Mark a guest invitation as sent via WhatsApp */
+export const useMarkGuestInviteSent = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markGuestInviteSent>>, TError,MarkGuestInviteSentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof markGuestInviteSent>>,
+        TError,
+        MarkGuestInviteSentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarkGuestInviteSentMutationOptions(options), queryClient);
+    }
+
 export const getUndoGuestCheckInUrl = (id: number,) => {
 
 

@@ -24,6 +24,8 @@ import {
   DeleteGuestResponse,
   CheckInGuestBody,
   CheckInGuestResponse,
+  MarkGuestInviteSentParams,
+  MarkGuestInviteSentResponse,
   UndoGuestCheckInParams,
   UndoGuestCheckInResponse,
 } from "@workspace/api-zod";
@@ -281,6 +283,11 @@ router.patch("/admin/event", requireAdmin, async (req, res) => {
           : {}),
         ...(updates.dressCodeEs !== undefined ? { dressCodeEs: updates.dressCodeEs } : {}),
         ...(updates.dressCodeEn !== undefined ? { dressCodeEn: updates.dressCodeEn } : {}),
+        ...(updates.dressCodeNoteEs !== undefined ? { dressCodeNoteEs: updates.dressCodeNoteEs } : {}),
+        ...(updates.dressCodeNoteEn !== undefined ? { dressCodeNoteEn: updates.dressCodeNoteEn } : {}),
+        ...(updates.giftNoteEs !== undefined ? { giftNoteEs: updates.giftNoteEs } : {}),
+        ...(updates.giftNoteEn !== undefined ? { giftNoteEn: updates.giftNoteEn } : {}),
+        ...(updates.schedule !== undefined ? { scheduleJson: JSON.stringify(updates.schedule) } : {}),
         ...(updates.rsvpDeadline !== undefined ? { rsvpDeadline: updates.rsvpDeadline } : {}),
         ...(updates.welcomeMessageEs !== undefined
           ? { welcomeMessageEs: updates.welcomeMessageEs }
@@ -324,10 +331,12 @@ router.get("/admin/guests", requireAdmin, async (req, res) => {
 
     const filtered = allGuests.filter((g) => {
       if (status === "checked_in" && !g.checkedInAt) return false;
+      if (status === "not_sent" && g.inviteSentAt) return false;
       if (
         status &&
         status !== "all" &&
         status !== "checked_in" &&
+        status !== "not_sent" &&
         g.rsvpStatus !== status
       ) {
         return false;
@@ -566,11 +575,17 @@ router.post("/admin/checkin", requireAdmin, async (req, res) => {
       return;
     }
 
-    if (guest.checkedInAt) {
+    const expectedSeats = guest.attendingCount > 0 ? guest.attendingCount : guest.maxPasses;
+    const alreadySeats = guest.checkedInSeats || 0;
+
+    if (guest.checkedInAt && alreadySeats >= expectedSeats) {
       const payload = CheckInGuestResponse.parse({
         status: "already_checked_in",
         guest: serializeGuest(guest),
-        message: `${guest.name} ya realizó check-in anteriormente.`,
+        message: `${guest.name} ya completó el registro (${alreadySeats} de ${expectedSeats} ${
+          expectedSeats === 1 ? "pase" : "pases"
+        }).`,
+        remainingSeats: 0,
       });
       res.json(payload);
       return;
@@ -581,22 +596,26 @@ router.post("/admin/checkin", requireAdmin, async (req, res) => {
         status: "not_confirmed",
         guest: serializeGuest(guest),
         message: `${guest.name} había marcado que no asistiría.`,
+        remainingSeats: 0,
       });
       res.json(payload);
       return;
     }
 
-    const seats =
-      parsed.data.checkedInSeats ??
-      (guest.attendingCount > 0 ? guest.attendingCount : guest.maxPasses);
+    const remainingBefore = Math.max(1, expectedSeats - alreadySeats);
+    const arrivingNow = parsed.data.checkedInSeats
+      ? Math.min(parsed.data.checkedInSeats, remainingBefore)
+      : remainingBefore;
+    const newTotal = alreadySeats + arrivingNow;
+    const remainingAfter = Math.max(0, expectedSeats - newTotal);
 
     const [updated] = await db
       .update(guestsTable)
       .set({
         checkedInAt: new Date(),
-        checkedInSeats: seats,
+        checkedInSeats: newTotal,
         rsvpStatus: "confirmed",
-        attendingCount: guest.attendingCount > 0 ? guest.attendingCount : seats,
+        attendingCount: guest.attendingCount > 0 ? guest.attendingCount : expectedSeats,
         respondedAt: guest.respondedAt ?? new Date(),
       })
       .where(eq(guestsTable.id, guest.id))
@@ -610,12 +629,45 @@ router.post("/admin/checkin", requireAdmin, async (req, res) => {
     const payload = CheckInGuestResponse.parse({
       status: "checked_in",
       guest: serializeGuest(updated),
-      message: `Bienvenido(a) ${updated.name} — ${seats} ${seats === 1 ? "pase validado" : "pases validados"}.`,
+      message:
+        remainingAfter > 0
+          ? `Ingresaron ${arrivingNow} de ${updated.name} (${newTotal}/${expectedSeats} en sala, faltan ${remainingAfter}).`
+          : `Bienvenido(a) ${updated.name} — ${newTotal} de ${expectedSeats} ${
+              expectedSeats === 1 ? "pase validado" : "pases validados"
+            }.`,
+      remainingSeats: remainingAfter,
     });
     res.json(payload);
   } catch (err) {
     req.log.error({ err }, "Failed guest check-in");
     res.status(500).json({ error: "Error al registrar el check-in." });
+  }
+});
+
+router.post("/admin/guests/:id/mark-sent", requireAdmin, async (req, res) => {
+  const parsedParams = MarkGuestInviteSentParams.safeParse(req.params);
+  if (!parsedParams.success) {
+    res.status(400).json({ error: "ID de invitado inválido." });
+    return;
+  }
+
+  try {
+    const [updated] = await db
+      .update(guestsTable)
+      .set({ inviteSentAt: new Date() })
+      .where(eq(guestsTable.id, parsedParams.data.id))
+      .returning();
+
+    if (!updated) {
+      res.status(404).json({ error: "Invitado no encontrado." });
+      return;
+    }
+
+    const payload = MarkGuestInviteSentResponse.parse(serializeGuest(updated));
+    res.json(payload);
+  } catch (err) {
+    req.log.error({ err }, "Failed mark guest invite sent");
+    res.status(500).json({ error: "No se pudo marcar como enviada." });
   }
 });
 

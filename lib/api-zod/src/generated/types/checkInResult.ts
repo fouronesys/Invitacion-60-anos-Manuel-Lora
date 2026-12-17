@@ -12,4 +12,5 @@ export interface CheckInResult {
   status: CheckInResultStatus;
   guest: Guest;
   message: string;
+  remainingSeats: number;
 }

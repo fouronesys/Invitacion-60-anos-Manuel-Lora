@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { LayoutDashboard, Users, ScanLine, Settings, LogOut, Lock, ArrowLeft, ExternalLink } from "lucide-react";
+import { LayoutDashboard, Users, ScanLine, Settings, LogOut, Lock, ArrowLeft, ExternalLink, BookHeart } from "lucide-react";
 import { useGetAdminSession, getGetAdminSessionQueryKey, useLoginAdmin, useLogoutAdmin } from "@workspace/api-client-react";
 import { errMsg, img } from "@/lib/event";
 import { Overview } from "@/components/admin/overview";
 import { Guests } from "@/components/admin/guests";
+import { Dedications } from "@/components/admin/dedications";
 import { SettingsPanel } from "@/components/admin/settings";
 
-type Tab = "overview" | "guests" | "settings";
+type Tab = "overview" | "guests" | "dedications" | "settings";
 const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
   { id: "overview", label: "Resumen", icon: LayoutDashboard },
   { id: "guests", label: "Invitados", icon: Users },
+  { id: "dedications", label: "Dedicatorias", icon: BookHeart },
   { id: "settings", label: "Ajustes", icon: Settings },
 ];
 
@@ -98,6 +100,7 @@ function Console() {
       <main className="flex-1 p-4 sm:p-5 md:p-10 max-w-6xl">
         {tab === "overview" && <Overview />}
         {tab === "guests" && <Guests />}
+        {tab === "dedications" && <Dedications />}
         {tab === "settings" && <SettingsPanel />}
       </main>
     </div>
